@@ -1519,6 +1519,10 @@
           "noLabels": "No labels available. Create labels in the Labels section to use this feature.",
           "addLabel": "Add Label"
         },
+        "groupMention": {
+          "title": "In groups, reply only when mentioned",
+          "description": "The agent only replies to group messages that @-mention this inbox's number. One-to-one conversations are not affected."
+        },
         "ignoredLabels": {
           "title": "Ignored Labels",
           "description": "Select labels that will prevent the AI agent from responding. Conversations with these labels will be skipped by the AI agent.",

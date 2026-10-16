@@ -78,6 +78,10 @@ export default function AgentBotConfigurationForm({
   const [facebookPosts, setFacebookPosts] = useState<FacebookPost[]>([]);
   const [isLoadingPosts, setIsLoadingPosts] = useState<boolean>(false);
 
+  // Evolution Go groups: only answer when the inbox number is @-mentioned (default on)
+  const [isEvolutionGoInbox, setIsEvolutionGoInbox] = useState<boolean>(false);
+  const [groupMentionRequired, setGroupMentionRequired] = useState<boolean>(true);
+
   // Moderation configuration
   const [moderationEnabled, setModerationEnabled] = useState<boolean>(false);
   const [explicitWordsFilter, setExplicitWordsFilter] = useState<string[]>([]);
@@ -104,6 +108,10 @@ export default function AgentBotConfigurationForm({
       const inboxResponse = await InboxesService.getById(inboxId);
       const isFacebook = inboxResponse?.data?.channel_type === 'Channel::FacebookPage';
       setIsFacebookInbox(isFacebook);
+      setIsEvolutionGoInbox(
+        inboxResponse?.data?.channel_type === 'Channel::Whatsapp' &&
+          inboxResponse?.data?.provider === 'evolution_go',
+      );
 
       // Load all agent bots, current bot, configuration, and labels
       const [bots, currentBot, configuration, labelsData] = await Promise.all([
@@ -137,6 +145,7 @@ export default function AgentBotConfigurationForm({
         setAutoApproveResponses(configuration.auto_approve_responses || false);
         setAutoRejectExplicitWords(configuration.auto_reject_explicit_words || false);
         setAutoRejectOffensiveSentiment(configuration.auto_reject_offensive_sentiment || false);
+        setGroupMentionRequired(configuration.group_mention_required !== false);
 
         // Facebook-specific configuration
         if (isFacebook) {
@@ -165,6 +174,7 @@ export default function AgentBotConfigurationForm({
         setAutoApproveResponses(false);
         setAutoRejectExplicitWords(false);
         setAutoRejectOffensiveSentiment(false);
+        setGroupMentionRequired(true);
 
         if (isFacebook) {
           setFacebookCommentRepliesEnabled(false);
@@ -260,6 +270,7 @@ export default function AgentBotConfigurationForm({
         auto_approve_responses: autoApproveResponses,
         auto_reject_explicit_words: autoRejectExplicitWords,
         auto_reject_offensive_sentiment: autoRejectOffensiveSentiment,
+        group_mention_required: isEvolutionGoInbox ? groupMentionRequired : undefined,
       };
 
       await AgentBotsService.setInboxAgentBot(inboxId, selectedAgentBotId, configuration);
@@ -816,6 +827,28 @@ export default function AgentBotConfigurationForm({
                           </p>
                         )}
                       </div>
+
+                      {/* WhatsApp groups (Evolution Go): answer only when mentioned */}
+                      {isEvolutionGoInbox && (
+                        <div className="flex items-center justify-between pt-4 border-t border-border">
+                          <div className="flex-1">
+                            <Label
+                              htmlFor="group-mention-required"
+                              className="text-sm font-medium text-foreground cursor-pointer"
+                            >
+                              {t('settings.agentBotConfiguration.advanced.groupMention.title')}
+                            </Label>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              {t('settings.agentBotConfiguration.advanced.groupMention.description')}
+                            </p>
+                          </div>
+                          <Switch
+                            id="group-mention-required"
+                            checked={groupMentionRequired}
+                            onCheckedChange={setGroupMentionRequired}
+                          />
+                        </div>
+                      )}
 
                       {/* Facebook Messenger Configuration */}
                       {isFacebookInbox && (

@@ -1459,6 +1459,10 @@
           "noLabels": "Nessuna etichetta disponibile. Crea etichette nella sezione Etichette per utilizzare questa funzionalità.",
           "addLabel": "Aggiungi Etichetta"
         },
+        "groupMention": {
+          "title": "Nei gruppi, rispondere solo se menzionato",
+          "description": "L'agente risponde solo ai messaggi di gruppo che menzionano il numero di questa casella con @. Le conversazioni individuali non sono interessate."
+        },
         "ignoredLabels": {
           "title": "Etichette Ignorate",
           "description": "Seleziona le etichette che impediranno all'Agente IA di rispondere. Le conversazioni con queste etichette saranno ignorate dall'Agente IA.",

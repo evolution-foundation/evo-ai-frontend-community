@@ -1518,6 +1518,10 @@
           "noLabels": "Nenhuma etiqueta disponível. Crie etiquetas na seção de Etiquetas para usar este recurso.",
           "addLabel": "Adicionar Etiqueta"
         },
+        "groupMention": {
+          "title": "Em grupos, responder só quando mencionado",
+          "description": "O agente só responde a mensagens de grupo que marquem o número desta caixa com @. Conversas individuais não são afetadas."
+        },
         "ignoredLabels": {
           "title": "Etiquetas Ignoradas",
           "description": "Selecione etiquetas que impedirão o agente de IA de responder. Conversas com essas etiquetas serão ignoradas pelo agente de IA.",

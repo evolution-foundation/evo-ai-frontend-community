@@ -1459,6 +1459,10 @@
           "noLabels": "Aucune étiquette disponible. Créez des étiquettes dans la section Étiquettes pour utiliser cette fonctionnalité.",
           "addLabel": "Ajouter une Étiquette"
         },
+        "groupMention": {
+          "title": "Dans les groupes, répondre uniquement si mentionné",
+          "description": "L'agent ne répond qu'aux messages de groupe qui mentionnent le numéro de cette boîte avec @. Les conversations individuelles ne sont pas concernées."
+        },
         "ignoredLabels": {
           "title": "Étiquettes Ignorées",
           "description": "Sélectionnez les étiquettes qui empêcheront le bot de répondre. Les conversations avec ces étiquettes seront ignorées par le bot.",

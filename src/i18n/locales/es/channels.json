@@ -1501,6 +1501,10 @@
           "noLabels": "No hay etiquetas disponibles. Cree etiquetas en la sección de Etiquetas para usar esta función.",
           "addLabel": "Agregar Etiqueta"
         },
+        "groupMention": {
+          "title": "En grupos, responder solo cuando lo mencionen",
+          "description": "El agente solo responde mensajes de grupo que mencionen el número de esta bandeja con @. Las conversaciones individuales no se ven afectadas."
+        },
         "ignoredLabels": {
           "title": "Etiquetas Ignoradas",
           "description": "Seleccione etiquetas que impedirán que el bot responda. Las conversaciones con estas etiquetas serán ignoradas por el bot.",

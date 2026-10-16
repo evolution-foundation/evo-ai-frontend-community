@@ -151,6 +151,7 @@ const AgentBotsService = {
           auto_approve_responses: configuration.auto_approve_responses || false,
           auto_reject_explicit_words: configuration.auto_reject_explicit_words || false,
           auto_reject_offensive_sentiment: configuration.auto_reject_offensive_sentiment || false,
+          group_mention_required: configuration.group_mention_required !== false,
         };
       }
 
@@ -184,6 +185,7 @@ const AgentBotsService = {
           auto_approve_responses?: boolean;
           auto_reject_explicit_words?: boolean;
           auto_reject_offensive_sentiment?: boolean;
+          group_mention_required?: boolean;
         };
       } = {
         agent_bot: botId,
@@ -218,6 +220,9 @@ const AgentBotsService = {
         }
         if (configuration.explicit_words_filter !== undefined) {
           payload.agent_bot_config.explicit_words_filter = configuration.explicit_words_filter;
+        }
+        if (configuration.group_mention_required !== undefined) {
+          payload.agent_bot_config.group_mention_required = configuration.group_mention_required;
         }
         if (configuration.sentiment_analysis_enabled !== undefined) {
           payload.agent_bot_config.sentiment_analysis_enabled =

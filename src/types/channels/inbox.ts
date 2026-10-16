@@ -417,6 +417,7 @@ export interface AgentBotInboxConfiguration {
   auto_approve_responses?: boolean;
   auto_reject_explicit_words?: boolean;
   auto_reject_offensive_sentiment?: boolean;
+  group_mention_required?: boolean;
 }
 
 export interface InboxAgentBotResponse {
