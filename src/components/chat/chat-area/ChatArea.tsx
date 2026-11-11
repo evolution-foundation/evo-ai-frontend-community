@@ -470,6 +470,21 @@ const ChatArea = ({
       {/* Typing Indicator */}
       <TypingIndicator typingUsers={typingUsers} />
 
+      {/* Indicador de Canal de Saída Estrito */}
+      {Boolean(selectedConversation?.additional_attributes?.last_inbox_name) && (
+        <div className="px-4 py-1 text-xs text-muted-foreground flex items-center justify-between bg-muted/40 border-t border-border/50">
+          <div className="flex items-center gap-1.5">
+            <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span>
+              Enviando resposta via: <strong>{String(selectedConversation?.additional_attributes?.last_inbox_name)}</strong>
+            </span>
+          </div>
+          <span className="text-[10px] text-muted-foreground/70">
+            🔒 Roteamento automático vinculado ao canal da última mensagem
+          </span>
+        </div>
+      )}
+
       {/* Message Input - Fixo na parte inferior */}
       <div className="flex-shrink-0 w-full">
         <MessageInput
