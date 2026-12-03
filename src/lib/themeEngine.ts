@@ -652,7 +652,7 @@ export function applyThemeToDocument(theme: ActiveThemeConfig, mode: ThemeMode):
   root.style.setProperty('--destructive', tokens.danger);
 
   // Dynamic white-label document title & favicon
-  if (theme.brandName && !window.location.pathname.startsWith('/design-lab')) {
+  if (theme.brandName) {
     document.title = theme.brandName;
   }
 

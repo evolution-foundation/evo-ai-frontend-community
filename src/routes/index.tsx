@@ -29,8 +29,6 @@ import SurveyResponse from '@/pages/Public/Survey/SurveyResponse';
 import PublicChatPage from '@/pages/Public/Chat/ChatPage';
 import FormPage from '@/pages/Public/Form/FormPage';
 import PublicProcedure from '@/pages/Public/Procedures';
-const DesignLabPage = React.lazy(() => import('@/pages/DesignLab/DesignLabPage'));
-const DesignLabV2Page = React.lazy(() => import('@/pages/DesignLab/DesignLabV2Page'));
 
 // Páginas customer
 import Dashboard from '@/pages/Customer/Dashboard';
@@ -202,36 +200,6 @@ const AppRouter = () => {
           />
 
           <Route path="/procedures/public/:token" element={<PublicProcedure />} />
-
-          {/* Interactive UX Redesign Lab (feat/visual-system-redesign) */}
-          <Route
-            path="/design-lab"
-            element={
-              <Suspense
-                fallback={
-                  <div className="flex items-center justify-center h-dvh text-sm">
-                    Carregando Design Lab...
-                  </div>
-                }
-              >
-                <DesignLabPage />
-              </Suspense>
-            }
-          />
-          <Route
-            path="/design-lab-v2"
-            element={
-              <Suspense
-                fallback={
-                  <div className="flex items-center justify-center h-dvh text-sm">
-                    Carregando Design Lab V2...
-                  </div>
-                }
-              >
-                <DesignLabV2Page />
-              </Suspense>
-            }
-          />
 
           {/* Instagram OAuth Callback */}
           <Route

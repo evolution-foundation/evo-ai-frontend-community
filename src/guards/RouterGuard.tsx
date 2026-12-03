@@ -16,11 +16,11 @@ const SPECIAL_ROUTES = {
   // (/f/:slug) + public chat page (/chat/:slug). The latter two must be
   // reachable by logged-out visitors — they bypass the protected-route auth
   // check below.
-  PUBLIC_ROUTES: ['/auth', '/login', '/register', '/widget', '/setup', '/f/', '/chat/', '/design-lab'],
+  PUBLIC_ROUTES: ['/auth', '/login', '/register', '/widget', '/setup', '/f/', '/chat/'],
   // Routes that bypass the "redirect authenticated users to /conversations" rule.
   // /f/ and /chat/ are public-facing pages an authenticated user may legitimately
   // open (e.g. to preview their own form/chat page) without being bounced away.
-  AUTH_EXEMPT_ROUTES: ['/setup/onboarding', '/f/', '/chat/', '/design-lab'],
+  AUTH_EXEMPT_ROUTES: ['/setup/onboarding', '/f/', '/chat/'],
 };
 
 const RouterGuard: React.FC<RouterGuardProps> = ({ children }) => {
@@ -44,7 +44,6 @@ const RouterGuard: React.FC<RouterGuardProps> = ({ children }) => {
   }, [isAuthenticated, logout, navigate]);
 
   useEffect(() => {
-    if (location.pathname.startsWith('/design-lab')) return;
     // Wait for setup status to be resolved before making routing decisions
     if (setupLoading) return;
 
@@ -119,10 +118,6 @@ const RouterGuard: React.FC<RouterGuardProps> = ({ children }) => {
       });
     }
   }, [location, isAuthenticated, user, isLoading, permissionsReady, navigate, setupRequired, setupLoading]);
-
-  if (location.pathname.startsWith('/design-lab')) {
-    return <>{children}</>;
-  }
 
   // Show loading spinner while setup status is being checked
   if (setupLoading) {

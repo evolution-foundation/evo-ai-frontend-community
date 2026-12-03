@@ -1,11 +1,6 @@
-import React, { Suspense, useEffect } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
 // Force HMR stylesheet reload buster: 2
 import AppRouter from './routes';
-
-const DesignLabPage = React.lazy(() => import('./pages/DesignLab/DesignLabPage'));
-const DesignLabV2Page = React.lazy(() => import('./pages/DesignLab/DesignLabV2Page'));
-const DesignLabV3Page = React.lazy(() => import('./pages/DesignLab/DesignLabV3Page'));
 import { AuthProvider } from './contexts/AuthContext';
 import { DarkModeProvider } from './contexts/ThemeContext';
 import ImpersonationBar from './components/ImpersonationBar';
@@ -37,17 +32,7 @@ function ThemedToaster() {
 }
 
 function App() {
-  const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
-  const isDesignLabRoute =
-    currentPath === '/design-lab' ||
-    currentPath === '/design-lab/' ||
-    currentPath === '/design-lab-v2' ||
-    currentPath === '/design-lab-v2/' ||
-    currentPath === '/design-lab-v3' ||
-    currentPath === '/design-lab-v3/';
-
   useEffect(() => {
-    if (isDesignLabRoute) return;
     // Try to unlock the AudioContext on the widest possible range of user
     // interactions so notification sounds work even if the user never clicked
     // or typed before switching tabs (the original EVO-977 scenario).
@@ -72,27 +57,7 @@ function App() {
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [isDesignLabRoute]);
-
-  if (isDesignLabRoute) {
-    return (
-      <BrowserRouter>
-        <Suspense
-          fallback={
-            <div className="flex h-dvh items-center justify-center text-sm text-muted-foreground">
-              Carregando Design Lab…
-            </div>
-          }
-        >
-          <Routes>
-            <Route path="/design-lab" element={<DesignLabPage />} />
-            <Route path="/design-lab-v2" element={<DesignLabV2Page />} />
-            <Route path="/design-lab-v3" element={<DesignLabV3Page />} />
-          </Routes>
-        </Suspense>
-      </BrowserRouter>
-    );
-  }
+  }, []);
 
   return (
     <PluginHostProvider>
