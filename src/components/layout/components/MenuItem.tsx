@@ -41,17 +41,23 @@ export default function MenuItem({
       to={hasSubItems && !mobile && item.href === '#' ? '#' : linkTarget}
       onClick={onClick}
       className={cn(
-        'relative flex items-center gap-3 px-3 py-2.5 rounded-md transition-all group',
+        'relative flex items-center gap-3 px-3 py-2 rounded-xl evo-btn-tactile group',
         mobile ? 'w-full' : isCollapsed ? 'justify-center' : '',
         isActive
           ? mobile
             ? 'bg-primary text-primary-foreground'
             : isCollapsed
-            ? 'bg-primary/20 text-primary'
-            : 'bg-primary/15 text-primary border-l-4 border-primary pl-2.5'
-          : 'text-muted-foreground hover:text-foreground hover:bg-accent',
+            ? 'bg-primary/15 text-primary'
+            : 'bg-primary/12 text-primary'
+          : 'text-muted-foreground hover:text-foreground hover:bg-primary/5',
       )}
     >
+      {isActive && !mobile && !isCollapsed && (
+        <span
+          aria-hidden="true"
+          className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-primary"
+        />
+      )}
       <item.icon className={cn('flex-shrink-0 h-5 w-5', isActive && 'text-primary')} />
       {(!isCollapsed || mobile) && (
         <>
@@ -62,7 +68,7 @@ export default function MenuItem({
             <UnreadBadge
               count={item.badge}
               ariaLabel={badgeAriaLabel}
-              className="ml-auto"
+              className="ml-auto t-badge-pop tabular-nums-ui"
             />
           ) : hasSubItems && !mobile ? (
             <div className="ml-auto">

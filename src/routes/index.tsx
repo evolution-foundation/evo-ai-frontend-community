@@ -29,6 +29,8 @@ import SurveyResponse from '@/pages/Public/Survey/SurveyResponse';
 import PublicChatPage from '@/pages/Public/Chat/ChatPage';
 import FormPage from '@/pages/Public/Form/FormPage';
 import PublicProcedure from '@/pages/Public/Procedures';
+const DesignLabPage = React.lazy(() => import('@/pages/DesignLab/DesignLabPage'));
+const DesignLabV2Page = React.lazy(() => import('@/pages/DesignLab/DesignLabV2Page'));
 
 // Páginas customer
 import Dashboard from '@/pages/Customer/Dashboard';
@@ -97,6 +99,7 @@ const ChannelConfig = React.lazy(() => import('@/pages/Admin/Settings/ChannelCon
 const OpenAIConfig = React.lazy(() => import('@/pages/Admin/Settings/OpenAIConfig'));
 const IntegrationsConfig = React.lazy(() => import('@/pages/Admin/Settings/IntegrationsConfig'));
 const EvolutionHubConfig = React.lazy(() => import('@/pages/Admin/Settings/EvolutionHubConfig'));
+const AppearanceConfig = React.lazy(() => import('@/pages/Admin/Settings/AppearanceConfig'));
 
 // Página de tutoriais
 import Tutorials from '@/pages/Customer/Tutorials';
@@ -199,6 +202,36 @@ const AppRouter = () => {
           />
 
           <Route path="/procedures/public/:token" element={<PublicProcedure />} />
+
+          {/* Interactive UX Redesign Lab (feat/visual-system-redesign) */}
+          <Route
+            path="/design-lab"
+            element={
+              <Suspense
+                fallback={
+                  <div className="flex items-center justify-center h-dvh text-sm">
+                    Carregando Design Lab...
+                  </div>
+                }
+              >
+                <DesignLabPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/design-lab-v2"
+            element={
+              <Suspense
+                fallback={
+                  <div className="flex items-center justify-center h-dvh text-sm">
+                    Carregando Design Lab V2...
+                  </div>
+                }
+              >
+                <DesignLabV2Page />
+              </Suspense>
+            }
+          />
 
           {/* Instagram OAuth Callback */}
           <Route
@@ -1539,6 +1572,14 @@ const AppRouter = () => {
               element={
                 <Suspense fallback={<div className="flex items-center justify-center h-full"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" /></div>}>
                   <EvolutionHubConfig />
+                </Suspense>
+              }
+            />
+            <Route
+              path="appearance"
+              element={
+                <Suspense fallback={<div className="flex items-center justify-center h-full"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" /></div>}>
+                  <AppearanceConfig />
                 </Suspense>
               }
             />

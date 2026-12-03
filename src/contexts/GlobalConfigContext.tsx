@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import { api } from '@/services/core';
 import { setupService } from '@/services/setup/setupService';
 import { initClarity } from '@/utils/clarityUtils';
+import type { ActiveThemeConfig } from '@/lib/themeEngine';
 
 export interface GlobalConfig {
   fbAppId?: string;
@@ -30,6 +31,7 @@ export interface GlobalConfig {
   enableAccountSignup?: boolean;
   recaptchaSiteKey?: string;
   clarityProjectId?: string;
+  activeTheme?: ActiveThemeConfig | null;
 }
 
 interface GlobalConfigContextValue extends GlobalConfig {

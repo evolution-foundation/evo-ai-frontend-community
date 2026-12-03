@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './kaiabi-theme.css';
+@import './transitions-tokens.css';
 
 /* Define o variant dark para o Tailwind v4 */
 @custom-variant dark (&:is(.dark *));

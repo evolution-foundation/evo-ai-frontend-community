@@ -1,14 +1,15 @@
 import { NavLink, Outlet, Navigate, useLocation } from 'react-router-dom';
 import { useLanguage } from '@/hooks/useLanguage';
-import { Mail, HardDrive, MessageSquare, Sparkles, Puzzle, Cable } from 'lucide-react';
+import { Mail, HardDrive, MessageSquare, Sparkles, Puzzle, Cable, Palette } from 'lucide-react';
 
 const navItems = [
-  { key: 'email', path: '/settings/admin/email', icon: Mail },
-  { key: 'storage', path: '/settings/admin/storage', icon: HardDrive },
-  { key: 'channels', path: '/settings/admin/channels', icon: MessageSquare },
-  { key: 'openai', path: '/settings/admin/openai', icon: Sparkles },
-  { key: 'integrations', path: '/settings/admin/integrations', icon: Puzzle },
-  { key: 'evolutionHub', path: '/settings/admin/evolution-hub', icon: Cable },
+  { key: 'appearance', path: '/settings/admin/appearance', icon: Palette, fallback: 'Aparência & Marca' },
+  { key: 'email', path: '/settings/admin/email', icon: Mail, fallback: 'E-mail' },
+  { key: 'storage', path: '/settings/admin/storage', icon: HardDrive, fallback: 'Armazenamento' },
+  { key: 'channels', path: '/settings/admin/channels', icon: MessageSquare, fallback: 'Canais' },
+  { key: 'openai', path: '/settings/admin/openai', icon: Sparkles, fallback: 'OpenAI' },
+  { key: 'integrations', path: '/settings/admin/integrations', icon: Puzzle, fallback: 'Integrações' },
+  { key: 'evolutionHub', path: '/settings/admin/evolution-hub', icon: Cable, fallback: 'Evolution Hub' },
 ] as const;
 
 export default function AdminSettingsLayout() {
@@ -26,20 +27,20 @@ export default function AdminSettingsLayout() {
           {t('title')}
         </h3>
         <nav className="space-y-1">
-          {navItems.map(({ key, path, icon: Icon }) => (
+          {navItems.map(({ key, path, icon: Icon, fallback }) => (
             <NavLink
               key={key}
               to={path}
               className={({ isActive }) =>
-                `flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors ${
+                `flex items-center gap-2 px-3 py-2 rounded-xl text-sm evo-btn-tactile ${
                   isActive
-                    ? 'bg-primary/10 text-primary font-medium'
+                    ? 'bg-primary/12 text-primary font-medium'
                     : 'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground'
                 }`
               }
             >
               <Icon className="h-4 w-4" />
-              {t(`navigation.${key}`)}
+              {t(`navigation.${key}`, { defaultValue: fallback })}
             </NavLink>
           ))}
         </nav>

@@ -1,0 +1,213 @@
+/* Design Lab — Scoped motion & isolation from legacy kaiabi-theme.css !important rules */
+
+[data-design-lab='true'] {
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+/* Neutralize legacy kaiabi-theme.css broad selectors inside Design Lab */
+[data-design-lab='true'] header,
+[data-design-lab='true'] aside,
+[data-design-lab='true'] main,
+[data-design-lab='true'] [role='navigation'],
+[data-design-lab='true'] [role='tablist'],
+[data-design-lab='true'] [role='tab'] {
+  background-color: revert-layer !important;
+  border: revert-layer !important;
+  color: revert-layer !important;
+  box-shadow: revert-layer !important;
+  margin: revert-layer !important;
+  padding: revert-layer !important;
+  border-radius: revert-layer !important;
+}
+
+[data-design-lab='true'] aside a,
+[data-design-lab='true'] [role='navigation'] a,
+[data-design-lab='true'] header button,
+[data-design-lab='true'] header svg {
+  color: inherit !important;
+  opacity: 1 !important;
+  margin: 0 !important;
+}
+
+[data-design-lab='true'] input[type='text'],
+[data-design-lab='true'] input[type='search'],
+[data-design-lab='true'] textarea {
+  background-color: transparent !important;
+  border-color: inherit !important;
+  color: inherit !important;
+  box-shadow: none !important;
+}
+
+.dl-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth theme & layout morphing */
+.dl-morph {
+  transition:
+    background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms ease,
+    width 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    gap 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dl-interactive {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease,
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dl-interactive:active {
+  transform: scale(0.985);
+}
+
+/* Tactile entrance animations (calm, editorial — zero bouncy AI gimmicks) */
+@keyframes dl-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dl-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dl-slide-right {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes dl-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dl-typing-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.28;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 0.95;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes dl-sla-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.dl-animate-view {
+  animation: dl-fade-up 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dl-animate-msg {
+  animation: dl-msg-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dl-animate-drawer {
+  animation: dl-slide-right 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dl-animate-modal {
+  animation: dl-modal-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dl-typing-dot {
+  animation: dl-typing-dot 1.2s infinite ease-in-out;
+}
+.dl-typing-dot:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.dl-typing-dot:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+.dl-sla-dot {
+  animation: dl-sla-pulse 2.2s infinite ease-in-out;
+}
+
+/* Architectural frosted translucency (macOS/Craft style — calm, crisp specular edge, zero neon!) */
+.dl-glass-panel {
+  backdrop-filter: blur(18px) saturate(138%);
+  -webkit-backdrop-filter: blur(18px) saturate(138%);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 10px 28px -12px rgba(0, 0, 0, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+.dl-glass-panel-dark {
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 14px 32px -12px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Smooth submenu height reveal */
+.dl-submenu-enter {
+  animation: dl-fade-up 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-morph,
+  .dl-interactive,
+  .dl-animate-view,
+  .dl-animate-msg,
+  .dl-animate-drawer,
+  .dl-animate-modal,
+  .dl-typing-dot,
+  .dl-sla-dot {
+    animation: none !important;
+    transition: none !important;
+  }
+}

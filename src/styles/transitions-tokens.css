@@ -1,0 +1,254 @@
+/* Global Motion Tokens & Primitives — adapted from transitions.dev + taste-skill quiet motion
+   Zero external dependencies. Full prefers-reduced-motion compliance. */
+
+:root {
+  --duration-stagger: 40ms;
+  --duration-micro: 80ms;
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --duration-medium: 350ms;
+  --duration-slow: 400ms;
+  --duration-very-slow: 500ms;
+
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --ease-bounce-strong: cubic-bezier(0.34, 3.85, 0.64, 1);
+  --ease-toggle: cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+
+.tabular-nums-ui {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Architectural Airy Glass (04 · Vidro Arquitetônico Aérea — 0.58 default) */
+.evo-glass-panel {
+  background-color: var(--surface-glass);
+  backdrop-filter: blur(22px) saturate(146%);
+  -webkit-backdrop-filter: blur(22px) saturate(146%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 18, 0.04),
+    0 14px 36px -16px rgba(15, 23, 18, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.58);
+}
+
+.dark .evo-glass-panel {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 18px 40px -16px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+.evo-glass-strong {
+  background-color: var(--surface-glass-strong);
+  backdrop-filter: blur(20px) saturate(142%);
+  -webkit-backdrop-filter: blur(20px) saturate(142%);
+  border: 1px solid var(--glass-border);
+}
+
+.evo-morph {
+  transition:
+    background-color 240ms var(--ease-smooth-out),
+    border-color 220ms var(--ease-smooth-out),
+    color 180ms ease,
+    width 280ms var(--ease-smooth-out),
+    box-shadow 240ms var(--ease-smooth-out);
+}
+
+/* Quiet tactile button response (taste-skill Rule 5) */
+.evo-btn-tactile {
+  transition:
+    background-color var(--duration-quick) ease,
+    border-color var(--duration-quick) ease,
+    color var(--duration-quick) ease,
+    transform var(--duration-quick) var(--ease-smooth-out),
+    opacity var(--duration-quick) ease;
+}
+.evo-btn-tactile:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.evo-btn-tactile:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+/* transitions.dev #16 — Sliding Tabs */
+.t-tabs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+}
+
+.t-tabs-pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  border-radius: 7px;
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform var(--duration-fast) var(--ease-smooth-out),
+    width var(--duration-fast) var(--ease-smooth-out);
+  will-change: transform, width;
+}
+
+.t-tab-btn {
+  position: relative;
+  z-index: 1;
+  transition: color var(--duration-fast) var(--ease-smooth-out);
+}
+
+/* transitions.dev #04 — Text States Swap */
+@keyframes t-text-swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.t-text-swap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  animation: t-text-swap-in 180ms ease-in-out both;
+}
+
+/* transitions.dev #10 — Success Check (SVG stroke draw + bob) */
+@keyframes t-check-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes t-check-rotate {
+  from { transform: rotate(65deg) scale(0.8); }
+  to { transform: rotate(0deg) scale(1); }
+}
+@keyframes t-check-blur {
+  from { filter: blur(5px); }
+  to { filter: blur(0); }
+}
+@keyframes t-check-bob {
+  from { translate: 0 8px; }
+  to { translate: 0 0; }
+}
+@keyframes t-check-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.t-success-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation:
+    t-check-fade 380ms var(--ease-smooth-out) forwards,
+    t-check-rotate 420ms var(--ease-smooth-out) forwards,
+    t-check-blur 380ms var(--ease-smooth-out) forwards,
+    t-check-bob 420ms var(--ease-bounce) forwards;
+}
+
+.t-success-check svg path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: t-check-draw 420ms var(--ease-smooth-out) 80ms forwards;
+}
+
+/* transitions.dev #03 — Badge Spring Pop */
+@keyframes t-badge-pop {
+  from {
+    opacity: 0;
+    transform: translate(-5px, 6px) scale(0.65);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.t-badge-pop {
+  animation: t-badge-pop 420ms var(--ease-bounce) both;
+}
+
+/* transitions.dev #11 — Avatar Comb */
+.t-avatar-comb {
+  transform-origin: center;
+  transform: translateY(var(--shift, 0px)) scale(var(--scale-active, 1));
+  transition: transform 320ms var(--ease-smooth-out);
+  will-change: transform;
+}
+
+/* transitions.dev #12 — Error State Shake */
+@keyframes t-error-shake {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-6px); }
+  38% { transform: translateX(6px); }
+  58% { transform: translateX(-4px); }
+  78% { transform: translateX(3px); }
+}
+
+.t-shake {
+  animation: t-error-shake 340ms var(--ease-smooth-out) both;
+}
+
+/* transitions.dev #15 — Shimmer Text */
+@keyframes t-shimmer-sweep {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.t-shimmer-text {
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: t-shimmer-sweep 2s linear infinite;
+}
+
+/* transitions.dev #08 — Page Reveal & Stagger */
+@keyframes t-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.t-page-in {
+  animation: t-page-in var(--duration-fast) var(--ease-smooth-out) both;
+}
+
+/* transitions.dev Toggle */
+.t-toggle-thumb {
+  transition: transform 320ms var(--ease-toggle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evo-morph,
+  .evo-btn-tactile,
+  .t-tabs-pill,
+  .t-tab-btn,
+  .t-text-swap,
+  .t-success-check,
+  .t-success-check svg path,
+  .t-badge-pop,
+  .t-avatar-comb,
+  .t-shake,
+  .t-shimmer-text,
+  .t-page-in,
+  .t-toggle-thumb {
+    animation: none !important;
+    transition: none !important;
+  }
+}

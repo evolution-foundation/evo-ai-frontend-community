@@ -1,0 +1,364 @@
+/* Ported & adapted from transitions.dev (_root.css + recipes 03, 04, 10, 11, 12, 15, 16, 22, 25, toggle)
+   and taste-skill quiet-motion discipline — scoped cleanly to [data-design-lab-v3="true"] */
+
+[data-design-lab-v3='true'] {
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+
+  /* Shared transitions.dev motion scale */
+  --duration-stagger: 40ms;
+  --duration-micro: 80ms;
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --duration-medium: 350ms;
+  --duration-slow: 400ms;
+  --duration-very-slow: 500ms;
+
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --ease-bounce-strong: cubic-bezier(0.34, 3.85, 0.64, 1);
+  --ease-toggle: cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+
+/* Isolate from legacy kaiabi-theme.css broad !important rules */
+[data-design-lab-v3='true'] header,
+[data-design-lab-v3='true'] aside,
+[data-design-lab-v3='true'] main,
+[data-design-lab-v3='true'] [role='navigation'],
+[data-design-lab-v3='true'] [role='tablist'],
+[data-design-lab-v3='true'] [role='tab'] {
+  background-color: revert-layer !important;
+  border: revert-layer !important;
+  color: revert-layer !important;
+  box-shadow: revert-layer !important;
+  margin: revert-layer !important;
+  padding: revert-layer !important;
+  border-radius: revert-layer !important;
+}
+
+[data-design-lab-v3='true'] aside a,
+[data-design-lab-v3='true'] [role='navigation'] a,
+[data-design-lab-v3='true'] header button,
+[data-design-lab-v3='true'] header svg {
+  color: inherit !important;
+  opacity: 1 !important;
+  margin: 0 !important;
+}
+
+[data-design-lab-v3='true'] input[type='text'],
+[data-design-lab-v3='true'] input[type='search'],
+[data-design-lab-v3='true'] textarea {
+  background-color: transparent !important;
+  border-color: inherit !important;
+  color: inherit !important;
+  box-shadow: none !important;
+}
+
+.v3-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Architectural Airy Glass (04 · Vidro Arquitetônico Aérea — 0.58) */
+.v3-glass-light {
+  backdrop-filter: blur(22px) saturate(148%);
+  -webkit-backdrop-filter: blur(22px) saturate(148%);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 18, 0.04),
+    0 14px 36px -16px rgba(15, 23, 18, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.62);
+}
+
+.v3-glass-dark {
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 18px 40px -16px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.v3-morph {
+  transition:
+    background-color 240ms var(--ease-smooth-out),
+    border-color 220ms var(--ease-smooth-out),
+    color 180ms ease,
+    width 280ms var(--ease-smooth-out),
+    box-shadow 240ms var(--ease-smooth-out);
+}
+
+/* taste-skill Rule 5: Buttons step on hover and press on click */
+.v3-btn {
+  transition:
+    background-color var(--duration-quick) ease,
+    border-color var(--duration-quick) ease,
+    color var(--duration-quick) ease,
+    transform var(--duration-quick) var(--ease-smooth-out),
+    opacity var(--duration-quick) ease;
+}
+.v3-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.v3-btn:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+/* transitions.dev #16 — Sliding Tabs Pill */
+.v3-tabs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+}
+
+.v3-tabs-pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  border-radius: 7px;
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform var(--duration-fast) var(--ease-smooth-out),
+    width var(--duration-fast) var(--ease-smooth-out);
+  will-change: transform, width;
+}
+
+.v3-tab-btn {
+  position: relative;
+  z-index: 1;
+  transition: color var(--duration-fast) var(--ease-smooth-out);
+}
+
+/* transitions.dev #04 — Text States Swap (blur vertical swap) */
+@keyframes v3-text-swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.v3-text-swap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  animation: v3-text-swap-in 180ms ease-in-out both;
+}
+
+/* transitions.dev #10 — Success Check (fade + rotate + blur + Y-bob + SVG stroke draw) */
+@keyframes v3-check-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes v3-check-rotate {
+  from {
+    transform: rotate(65deg) scale(0.8);
+  }
+  to {
+    transform: rotate(0deg) scale(1);
+  }
+}
+@keyframes v3-check-blur {
+  from {
+    filter: blur(5px);
+  }
+  to {
+    filter: blur(0);
+  }
+}
+@keyframes v3-check-bob {
+  from {
+    translate: 0 8px;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes v3-check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.v3-success-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation:
+    v3-check-fade 380ms var(--ease-smooth-out) forwards,
+    v3-check-rotate 420ms var(--ease-smooth-out) forwards,
+    v3-check-blur 380ms var(--ease-smooth-out) forwards,
+    v3-check-bob 420ms var(--ease-bounce) forwards;
+}
+
+.v3-success-check svg path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: v3-check-draw 420ms var(--ease-smooth-out) 80ms forwards;
+}
+
+/* transitions.dev #03 — Notification Badge Diagonal Spring Pop */
+@keyframes v3-badge-pop {
+  from {
+    opacity: 0;
+    transform: translate(-5px, 6px) scale(0.65);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.v3-badge-pop {
+  animation: v3-badge-pop 420ms var(--ease-bounce) both;
+}
+
+/* transitions.dev #11 — Avatar Group Hover Comb */
+.v3-avatar-comb {
+  transform-origin: center;
+  transform: translateY(var(--shift, 0px)) scale(var(--scale-active, 1));
+  transition: transform 320ms var(--ease-smooth-out);
+  will-change: transform;
+}
+
+/* transitions.dev #12 — Error State Shake */
+@keyframes v3-error-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  18% {
+    transform: translateX(-6px);
+  }
+  38% {
+    transform: translateX(6px);
+  }
+  58% {
+    transform: translateX(-4px);
+  }
+  78% {
+    transform: translateX(3px);
+  }
+}
+
+.v3-shake {
+  animation: v3-error-shake 340ms var(--ease-smooth-out) both;
+}
+
+/* transitions.dev #15 — Shimmer Text (for AI thinking state) */
+@keyframes v3-shimmer-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.v3-shimmer-text {
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: v3-shimmer-sweep 2s linear infinite;
+}
+
+/* transitions.dev #08 — Page Side-by-Side Reveal & Staggered List */
+@keyframes v3-page-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+.v3-page-in {
+  animation: v3-page-in var(--duration-fast) var(--ease-smooth-out) both;
+}
+
+@keyframes v3-stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(1.5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.v3-stagger-item {
+  animation: v3-stagger-in 340ms var(--ease-smooth-out) both;
+}
+
+/* transitions.dev #25 — Stroke-drawn Checkbox */
+.v3-checkbox-path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  transition: stroke-dashoffset 280ms var(--ease-smooth-out);
+}
+.v3-checkbox-checked .v3-checkbox-path {
+  stroke-dashoffset: 0;
+}
+
+/* transitions.dev Toggle with spring overshoot */
+.v3-toggle-thumb {
+  transition: transform 320ms var(--ease-toggle);
+}
+
+/* transitions.dev #06 — Modal scale + blur */
+@keyframes v3-modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+.v3-modal-in {
+  animation: v3-modal-in 240ms var(--ease-smooth-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-design-lab-v3='true'] *,
+  [data-design-lab-v3='true'] *::before,
+  [data-design-lab-v3='true'] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

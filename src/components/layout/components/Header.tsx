@@ -87,7 +87,7 @@ export default function Header({
   );
 
   return (
-    <div className="flex-shrink-0 bg-sidebar border-b border-sidebar-border px-0 py-3 flex items-center shadow-sm">
+    <div className="flex-shrink-0 evo-shell-panel border-b md:border md:mx-3 md:mt-3 md:rounded-2xl px-0 py-2.5 flex items-center evo-morph">
       {/* Mobile Layout */}
       <div className="md:hidden flex items-center w-full px-4">
         {/* Left: Menu Button */}
