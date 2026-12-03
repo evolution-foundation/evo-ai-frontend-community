@@ -14,6 +14,7 @@ import MenuItem from './MenuItem';
 import { MenuItem as MenuItemType } from '../config/menuItems';
 import { cn } from '@/utils/cn';
 import { PluginSlot } from '@/plugin-host';
+import { useGlobalConfig } from '@/contexts/GlobalConfigContext';
 
 interface SidebarProps {
   isCollapsed: boolean;
@@ -43,7 +44,8 @@ export default function Sidebar({
   // Tracks previous activeSubmenu to distinguish "newly opened" from "switched between submenus"
   const prevActiveSubmenuRef = useRef<MenuItemType | null>(null);
 
-  const companyName = t('sidebar.footer.brand');
+  const { activeTheme } = useGlobalConfig();
+  const companyName = activeTheme?.brandName || t('sidebar.footer.brand');
 
   const totalUnanswered = useUnansweredConversationsStore((state) => state.totalUnanswered);
 
@@ -182,7 +184,7 @@ export default function Sidebar({
       {/* Desktop Sidebar */}
       <div
         className={cn(
-          'hidden md:flex bg-sidebar text-sidebar-foreground flex-col border-r border-sidebar-border',
+          'hidden md:flex evo-shell-panel text-sidebar-foreground flex-col rounded-2xl border overflow-hidden evo-morph',
           isCollapsed ? 'w-16' : 'w-56',
         )}
       >
@@ -245,11 +247,11 @@ export default function Sidebar({
           aria-labelledby="flyout-title"
           aria-hidden={activeSubmenu ? undefined : 'true'}
           className={cn(
-            'hidden md:flex bg-sidebar text-sidebar-foreground flex-col border-r border-sidebar-border',
+            'hidden md:flex evo-shell-panel text-sidebar-foreground flex-col rounded-2xl border',
             'transition-all duration-150 ease-in-out overflow-hidden',
             activeSubmenu
               ? 'w-64 opacity-100'
-              : 'w-0 opacity-0 pointer-events-none',
+              : 'w-0 opacity-0 pointer-events-none border-0',
           )}
         >
           {activeSubmenu && (
@@ -265,7 +267,7 @@ export default function Sidebar({
 
       {/* Expanded mode submenu panel — standard in-flow panel, no animation needed */}
       {!isCollapsed && activeSubmenu && (
-        <div className="hidden md:flex w-64 bg-sidebar text-sidebar-foreground flex-col border-r border-sidebar-border">
+        <div className="hidden md:flex w-64 evo-shell-panel text-sidebar-foreground flex-col rounded-2xl border overflow-hidden t-page-in">
           {submenuHeader(activeSubmenu)}
           <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
             {submenuItems(activeSubmenu)}

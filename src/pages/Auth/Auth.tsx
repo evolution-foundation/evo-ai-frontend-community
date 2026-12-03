@@ -36,6 +36,7 @@ import { type Locale } from '@/i18n/config';
 import { useGlobalConfig } from '@/contexts/GlobalConfigContext';
 
 import { AppLogo } from '@/components/AppLogo';
+import { loadCachedTheme, resolveThemeAssetUrl } from '@/lib/themeEngine';
 
 export const Auth: React.FC = () => {
   const { login: authLogin, mfaState, verifyMfaCode, clearMfaState, setMfaRequired } = useAuth();
@@ -409,13 +410,21 @@ export const Auth: React.FC = () => {
     );
   }
 
+  const activeTheme = globalConfig.activeTheme ?? loadCachedTheme();
+  const loginStyle = activeTheme?.loginStyle || 'editorial';
+  const loginCoverUrl = resolveThemeAssetUrl(activeTheme?.loginCoverUrl);
+  const showSideBrandPanel = loginStyle !== 'minimal';
+
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-t from-primary/20 via-background/95 to-background relative">
+    <div
+      className="min-h-screen flex flex-col relative evo-morph"
+      style={{ background: 'var(--ambient-backdrop, var(--background))' }}
+    >
       <div className="flex-1 flex items-center justify-center p-4">
         {/* Seletor de idiomas no canto superior direito */}
         <div className="absolute top-4 right-4 z-10">
           <Select value={currentLanguage} onValueChange={handleLanguageChange}>
-            <SelectTrigger>
+            <SelectTrigger className="evo-glass-strong">
               <Globe className="h-4 w-4 text-primary" />
               <SelectValue />
             </SelectTrigger>
@@ -429,14 +438,46 @@ export const Auth: React.FC = () => {
           </Select>
         </div>
 
-        <div className="w-full max-w-md space-y-6">
-          {/* Logo */}
-          <div className="text-center">
-            <AppLogo className="h-10 mx-auto" />
-          </div>
+        <div
+          className={`w-full ${
+            showSideBrandPanel ? 'max-w-4xl grid grid-cols-1 md:grid-cols-12' : 'max-w-md'
+          } evo-glass-panel rounded-2xl overflow-hidden t-page-in`}
+        >
+          {showSideBrandPanel && (
+            <div
+              className="hidden md:flex md:col-span-5 p-8 flex-col justify-between relative overflow-hidden"
+              style={{
+                backgroundColor: 'var(--primary)',
+                color: 'var(--primary-foreground)',
+                backgroundImage: loginCoverUrl ? `url(${loginCoverUrl})` : undefined,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              }}
+            >
+              {loginCoverUrl && <div className="absolute inset-0 bg-black/45" />}
+              <div className="relative z-10 text-xs font-semibold uppercase tracking-widest opacity-85">
+                {activeTheme?.brandName || 'Kaiabí CRM'}
+              </div>
+              <div className="relative z-10 space-y-3">
+                <p className="text-2xl font-medium leading-snug">
+                  Atendimento fluido, claro e no ritmo da sua equipe.
+                </p>
+                <div
+                  className="h-1 w-12 rounded-full"
+                  style={{ backgroundColor: 'var(--brand-accent)' }}
+                />
+              </div>
+            </div>
+          )}
 
-          {/* Formulário */}
-          <div className="bg-background/80 backdrop-blur-sm border rounded-lg p-6 shadow-lg">
+          <div className={`${showSideBrandPanel ? 'md:col-span-7' : ''} p-6 sm:p-8 space-y-6`}>
+            {/* Logo */}
+            <div className="text-center">
+              <AppLogo className="h-10 mx-auto" />
+            </div>
+
+            {/* Formulário */}
+            <div>
             <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
               <TabsList className={`grid w-full ${enableAccountSignup ? 'grid-cols-3' : 'grid-cols-2'}`}>
                 <TabsTrigger value="login">{t('auth.tabs.login')}</TabsTrigger>
@@ -660,8 +701,8 @@ export const Auth: React.FC = () => {
                 </div>
               </TabsContent>
             </Tabs>
+            </div>
           </div>
-
         </div>
       </div>
     </div>

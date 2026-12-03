@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from '@evoapi/design-system';
 import { toast } from 'sonner';
-import { Header, Sidebar } from './components';
+import { Header, MobileBottomNav, Sidebar } from './components';
 import {
   getCustomerMenuItems,
   MenuItem as MenuItemType,
@@ -116,16 +116,17 @@ export default function MainLayout({ children }: MainLayoutProps) {
     return <div className="flex h-screen items-center justify-center">{t('common.loading')}</div>;
   }
 
+  const isMobileKeyboardOpen =
+    viewportBounds != null &&
+    typeof window !== 'undefined' &&
+    viewportBounds.height < window.innerHeight - 150;
+
   return (
     <div
-      className="flex flex-col h-dvh bg-background transition-colors duration-150 ease-in-out"
-      // `position: fixed` pinned to the visual viewport's own offsetTop takes the
-      // shell out of normal document flow — so iOS Safari's native "scroll the
-      // page to bring the focused input into view" behavior has nothing left to
-      // scroll, and can't drag the shell (and the composer inside it) out of the
-      // visible area independently of the height we already track.
-      style={
-        viewportBounds != null
+      className="flex flex-col h-dvh evo-morph"
+      style={{
+        background: 'var(--ambient-backdrop, var(--background))',
+        ...(viewportBounds != null
           ? {
               position: 'fixed',
               top: viewportBounds.offsetTop,
@@ -133,8 +134,8 @@ export default function MainLayout({ children }: MainLayoutProps) {
               width: '100%',
               height: `${viewportBounds.height}px`,
             }
-          : undefined
-      }
+          : {}),
+      }}
     >
 
       {/* Header */}
@@ -153,8 +154,8 @@ export default function MainLayout({ children }: MainLayoutProps) {
         handleMenuClick={menuState.handleMenuClick}
       />
 
-      {/* Main Layout Container — `relative` is the positioning anchor for the collapsed sidebar flyout */}
-      <div className="flex flex-1 min-h-0 relative transition-colors duration-150 ease-in-out">
+      {/* Main Layout Container — Vidro Arquitetônico Aérea with structural 12px gutters */}
+      <div className="flex flex-1 min-h-0 relative md:p-3 md:gap-3 evo-morph">
         {/* Sidebar */}
         <Sidebar
           isCollapsed={isCollapsed}
@@ -167,7 +168,7 @@ export default function MainLayout({ children }: MainLayoutProps) {
         />
 
         {/* Main Content */}
-        <main className="flex-1 min-h-0 overflow-auto bg-background transition-colors duration-150 ease-in-out">
+        <main className="flex-1 min-h-0 overflow-auto evo-shell-panel md:rounded-2xl md:border evo-morph">
           {/* Keyed by path so a crashed page does not keep the fallback up after navigating away
               (except inside Conversations — see errorBoundaryKey) */}
           <div className="h-full">
@@ -178,6 +179,13 @@ export default function MainLayout({ children }: MainLayoutProps) {
         </main>
 
       </div>
+
+      {/* Mobile Bottom Navigation Bar (Vidro Arquitetônico Aérea) */}
+      <MobileBottomNav
+        menuItems={menuItems}
+        onOpenMenu={() => setIsMobileMenuOpen(true)}
+        hidden={isMobileKeyboardOpen}
+      />
 
       {/* Tour */}
       <WelcomeTourModal />

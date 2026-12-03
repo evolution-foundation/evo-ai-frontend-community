@@ -97,6 +97,7 @@ const ChannelConfig = React.lazy(() => import('@/pages/Admin/Settings/ChannelCon
 const OpenAIConfig = React.lazy(() => import('@/pages/Admin/Settings/OpenAIConfig'));
 const IntegrationsConfig = React.lazy(() => import('@/pages/Admin/Settings/IntegrationsConfig'));
 const EvolutionHubConfig = React.lazy(() => import('@/pages/Admin/Settings/EvolutionHubConfig'));
+const AppearanceConfig = React.lazy(() => import('@/pages/Admin/Settings/AppearanceConfig'));
 
 // Página de tutoriais
 import Tutorials from '@/pages/Customer/Tutorials';
@@ -1539,6 +1540,14 @@ const AppRouter = () => {
               element={
                 <Suspense fallback={<div className="flex items-center justify-center h-full"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" /></div>}>
                   <EvolutionHubConfig />
+                </Suspense>
+              }
+            />
+            <Route
+              path="appearance"
+              element={
+                <Suspense fallback={<div className="flex items-center justify-center h-full"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" /></div>}>
+                  <AppearanceConfig />
                 </Suspense>
               }
             />
