@@ -44,7 +44,7 @@ runs:
         docker run -d --name evo-frontend-smoke -p 13080:80 \
           -e VITE_API_URL=http://crm.smoke.test \
           -e VITE_AUTH_API_URL=http://auth.smoke.test \
-          -e VITE_WS_URL=ws://ws.smoke.test \
+          -e VITE_WS_URL=wss://ws.smoke.test \
           -e VITE_EVOAI_API_URL=http://core.smoke.test \
           -e VITE_AGENT_PROCESSOR_URL=http://processor.smoke.test \
           evo-frontend-smoke:ci
@@ -56,7 +56,7 @@ runs:
             docker logs evo-frontend-smoke 2>&1 | tail -50
             exit 1
           fi
-          if curl -fsS http://localhost:13080/health >/dev/null 2>&1; then exit 0; fi
+          if curl -fsS --max-time 5 http://localhost:13080/health >/dev/null 2>&1; then exit 0; fi
           sleep 5
         done
         echo "::error::nginx did not answer /health in 120s"
@@ -68,10 +68,10 @@ runs:
         APP_VERSION: ${{ inputs.version }}
       run: |
         # `{ ...; exit 1; }`, not a subshell: a subshell exit does not stop the step.
-        page=$(curl -fsS http://localhost:13080/) || { echo "::error::/ failed: nginx does not serve the app"; exit 1; }
+        page=$(curl -fsS --max-time 10 http://localhost:13080/) || { echo "::error::/ failed: nginx does not serve the app"; exit 1; }
         echo "$page" | grep -q '<div id="root">' || { echo "::error::/ is not the app's index.html"; exit 1; }
         # A client route falls back to index.html.
-        curl -fsS http://localhost:13080/some/client/route | grep -q '<div id="root">' \
+        curl -fsS --max-time 10 http://localhost:13080/some/client/route | grep -q '<div id="root">' \
           || { echo "::error::a client route does not fall back to index.html"; exit 1; }
         # The bundle as the entrypoint left it, read with the runner's grep
         # (the image has busybox's).
