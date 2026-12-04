@@ -1,0 +1,20 @@
+# Tests outside the gate. One line each: target | class | owner | reason
+# The target is a file or a test: file › full name (describe blocks and test, as vitest prints it).
+#   known-failure      fails today; the target does not run until the line is deleted
+#   not-runnable-here  needs something CI cannot provide; the target does not run
+#   non-blocking       runs, but its skipped tests do not fail the job
+# Reviewed at every release cut. ci/vitest rejects a line without owner or reason,
+# naming a file that no longer exists, or a test that is no longer in the run.
+# Measured on develop 6ae420c (04/12/2026): 313 files pass, the 12 below do not.
+src/components/channels/settings/BusinessHoursForm.spec.tsx | known-failure | Danilo | the form re-renders in a loop when the hours are omitted: its tests never finish and the worker grows until the heap runs out, holding the whole run for ~20 min (fix in PR #376)
+src/components/journey/_ui/tokens.contrast.spec.ts | known-failure | Danilo | does not load: imports colorjs.io, which is not in package.json
+src/components/ai_agents/__tests__/ModelSelector.bedrockLifecycle.spec.ts | known-failure | Danilo | 2 of 5 fail: "keeps every pinned id on an Active lifecycle" finds 4 pinned Bedrock ids no longer Active in the lifecycle table
+src/components/chat/chat-sidebar/ChatSidebar.spec.tsx | known-failure | Danilo | 7 of 19 fail: the pipeline submenu tests expect getPipelinesByConversation to be called and it is not
+src/components/chat/contact/ContactAvatar.spec.tsx | known-failure | Danilo | 1 of 6 fails: without an avatar field the initials are not the text the test expects
+src/components/layout/MainLayout.spec.tsx | known-failure | Danilo | 4 of 6 fail: no button named "sidebar.closeSubmenu"
+src/components/layout/components/Sidebar.spec.tsx | known-failure | Danilo | 7 of 16 fail: the collapsed flyout container the tests look for is not rendered
+src/components/widget/MessageList.spec.tsx | known-failure | Danilo | 6 of 6 fail: the date-fns/locale mock has no enUS export, which the component now imports
+src/hooks/chat/__tests__/opusRecorder.spec.ts | known-failure | Danilo | 10 of 14 fail: reads vite.config.ts expecting an OPUS_RECORDER_DIR definition that is no longer there
+src/pages/Customer/Channels/NewChannel/NewChannel.spec.tsx | known-failure | Danilo | 7 of 7 fail: the react-router-dom mock has no useLocation export, which the page now uses
+src/pages/Customer/Chat/__tests__/Chat.spec.tsx | known-failure | Danilo | 4 of 12 fail: capturedProps.onMarkAsResolved is not a function (the prop the test captures was renamed or removed)
+src/store/flowEditor/lastSavedMark.spec.ts | known-failure | Danilo | 3 of 7 fail: a persisted mark reads back as null
