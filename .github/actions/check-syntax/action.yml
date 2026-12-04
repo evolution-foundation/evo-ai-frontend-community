@@ -1,0 +1,27 @@
+name: Check Syntax
+description: >-
+  ESLint on the whole repository against the debt frozen in
+  eslint-suppressions.json (any error or warning outside it fails), then the
+  TypeScript compiler on every project of tsconfig.json.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: 22
+        cache: npm
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci
+
+    - name: ESLint
+      shell: bash
+      run: npx eslint . --max-warnings=0
+
+    # The root tsconfig.json only references the app and node projects, so
+    # `tsc --noEmit` would check nothing; `tsc -b` checks both.
+    - name: Typecheck
+      shell: bash
+      run: npx tsc -b
