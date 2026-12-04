@@ -2,7 +2,7 @@ import { BarChart3, Layers, TrendingUp } from 'lucide-react';
 import { Badge, Card, CardContent, CardHeader, CardTitle } from '@evoapi/design-system';
 import { AreaChartCard, BarChartCard, DonutChartCard } from '@/components/charts';
 import type { CustomerDashboardResponse } from '@/types/analytics/dashboard';
-import { formatCurrency } from './dashboardUtils';
+import { formatCurrency, formatSeconds, formatSecondsCompact } from './dashboardUtils';
 import { useTranslation } from '@/hooks/useTranslation';
 import { TooltipInfo } from '@/components/base/TooltipInfo';
 
@@ -61,7 +61,8 @@ const DashboardTrendsSection = ({ data, t, channelShareData }: DashboardTrendsSe
             color="#3b82f6"
             gradientFrom="#3b82f6"
             gradientTo="#8b5cf6"
-            valueFormatter={value => `${Math.round(value)}s`}
+            valueFormatter={value => formatSeconds(value)}
+            tickFormatter={value => formatSecondsCompact(value)}
             highlightMax
             tooltip={{ title: tTours('dashboard.step10.title'), content: tTours('dashboard.step10.content') }}
           />

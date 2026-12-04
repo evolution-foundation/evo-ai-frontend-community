@@ -12,6 +12,7 @@ interface BarChartCardProps {
   gradientFrom?: string;
   gradientTo?: string;
   valueFormatter?: (value: number) => string;
+  tickFormatter?: (value: number) => string;
   highlightMax?: boolean;
   tooltip?: {
     title: string;
@@ -36,6 +37,7 @@ const BarChartCard = ({
   gradientFrom = '#3b82f6',
   gradientTo = '#8b5cf6',
   valueFormatter = (value) => value.toLocaleString(),
+  tickFormatter,
   highlightMax = true,
   tooltip,
 }: BarChartCardProps) => {
@@ -76,7 +78,7 @@ const BarChartCard = ({
       </CardHeader>
       <CardContent className="pt-4">
         <ResponsiveContainer width="100%" height={250}>
-          <BarChart data={data} margin={{ top: 5, right: 5, left: -20, bottom: 5 }}>
+          <BarChart data={data} margin={{ top: 5, right: 8, left: 4, bottom: 5 }}>
             <defs>
               <linearGradient id={barGradientId} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor={gradientFrom} stopOpacity={1} />
@@ -98,7 +100,8 @@ const BarChartCard = ({
               stroke="#888"
               fontSize={12}
               tickLine={false}
-              tickFormatter={valueFormatter}
+              width={56}
+              tickFormatter={tickFormatter || valueFormatter}
             />
             <Tooltip content={<CustomTooltip />} />
             <Bar

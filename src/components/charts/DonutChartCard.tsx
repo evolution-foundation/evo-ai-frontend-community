@@ -52,20 +52,20 @@ const DonutChartCard = ({
     return null;
   };
 
-  const CustomLegend = ({ payload }: any) => {
+  const CustomLegend = () => {
     return (
       <div className="flex flex-wrap gap-3 justify-center mt-4">
-        {payload.map((entry: any, index: number) => (
-          <div key={`legend-${index}`} className="flex items-center gap-2">
+        {data.map((entry, index) => (
+          <div key={`legend-${entry.name}-${index}`} className="flex items-center gap-2">
             <div
               className="w-3 h-3 rounded-full"
               style={{ backgroundColor: entry.color }}
             />
             <span className="text-sm font-medium text-muted-foreground">
-              {entry.value}
+              {entry.name}
             </span>
             <Badge variant="secondary" className="text-xs">
-              {data[index].value}%
+              {entry.value}%
             </Badge>
           </div>
         ))}

@@ -45,6 +45,8 @@ const DashboardMetricsSection = ({ data, t }: DashboardMetricsSectionProps) => {
       : { label: tx('dashboard.status.critical', 'Risco operacional'), tone: 'critical' as const };
   const hasAiVsHumanSample = (data.ai_vs_human.ai_messages_count + data.ai_vs_human.human_messages_count) > 0;
 
+  const activeConversationsTotal = data.stats.open_conversations + data.stats.pending_conversations;
+
   return (
     <section className="space-y-4">
       <div>
@@ -190,15 +192,15 @@ const DashboardMetricsSection = ({ data, t }: DashboardMetricsSectionProps) => {
             </CardHeader>
             <CardContent>
               <div className="flex items-center justify-between">
-                <div className="text-2xl font-semibold">{data.stats.open_conversations}</div>
+                <div className="text-2xl font-semibold">{activeConversationsTotal}</div>
                 <Badge variant="outline" className="border-amber-500/40 text-amber-700 dark:text-amber-300 bg-amber-500/10">
-                  {data.stats.open_conversations > 0
+                  {activeConversationsTotal > 0
                     ? tx('dashboard.status.monitor', 'Monitorar')
                     : tx('dashboard.status.good', 'Estável')}
                 </Badge>
               </div>
               <p className="text-sm text-muted-foreground mt-2">
-                {tx('dashboard.status.currentBacklog', 'Backlog operacional atual')}
+                {`${data.stats.open_conversations} em atendimento · ${data.stats.pending_conversations} aguardando`}
               </p>
             </CardContent>
           </Card>
