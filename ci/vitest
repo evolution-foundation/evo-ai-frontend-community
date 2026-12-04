@@ -1,0 +1,116 @@
+#!/usr/bin/env node
+// Runs the whole vitest suite except the targets written in
+// ci/test-exceptions.txt and fails on a skipped test outside a `non-blocking`
+// line. A new spec runs by default; deleting a line puts that target back in
+// the run.
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+process.chdir(root);
+
+const list = 'ci/test-exceptions.txt';
+const report = process.env.VITEST_JSON || path.join(os.tmpdir(), 'vitest-report.json');
+const SEP = ' › ';
+
+const errors = [];
+const error = (msg, line) =>
+  errors.push(line ? `::error file=${list},line=${line}::${msg}` : `::error::${msg}`);
+
+// Parse the exception list.
+const excludedFiles = [];
+const excludedTests = [];
+const nonBlockingFiles = [];
+const nonBlockingTests = [];
+fs.readFileSync(list, 'utf8')
+  .split('\n')
+  .forEach((raw, i) => {
+    const n = i + 1;
+    if (!raw.trim() || raw.trim().startsWith('#')) return;
+    const fields = raw.split('|').map((s) => s.trim());
+    const [target, cls, owner, reason] = fields;
+    if (fields.length !== 4 || !target || !owner || !reason) {
+      return error("expected 'target | class | owner | reason'", n);
+    }
+    const [file, ...name] = target.split(SEP);
+    const test = name.join(SEP);
+    if (!fs.existsSync(file)) return error(`${file} does not exist; delete the line`, n);
+    const entry = { file, test, line: n };
+    if (cls === 'known-failure' || cls === 'not-runnable-here') {
+      (test ? excludedTests : excludedFiles).push(entry);
+    } else if (cls === 'non-blocking') {
+      (test ? nonBlockingTests : nonBlockingFiles).push(entry);
+    } else {
+      error(`unknown class '${cls}'`, n);
+    }
+  });
+if (errors.length) {
+  errors.forEach((e) => console.log(e));
+  process.exit(1);
+}
+
+const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const exclusionArgs = excludedFiles.flatMap((e) => ['--exclude', e.file]);
+if (excludedTests.length) {
+  // vitest matches the pattern against "<describe> <test>"; the excluded tests
+  // are reported as skipped and matched to their line below.
+  const names = excludedTests.map((e) => escape(e.test)).join('|');
+  exclusionArgs.push('--testNamePattern', `^(?!(?:${names})$)`);
+}
+
+console.log(
+  `Running the whole suite; ${excludedFiles.length} files and ${excludedTests.length} tests excluded by ${list}.`,
+);
+
+fs.rmSync(report, { force: true });
+// The exit code is not trusted on its own: the report decides.
+const run = spawnSync(
+  'npx',
+  ['vitest', 'run', ...exclusionArgs, '--reporter=default', '--reporter=json', `--outputFile.json=${report}`],
+  { stdio: 'inherit' },
+);
+if (!fs.existsSync(report)) {
+  console.log(`::error::vitest wrote no report (exit ${run.status})`);
+  process.exit(1);
+}
+
+const results = [];
+for (const suite of JSON.parse(fs.readFileSync(report, 'utf8')).testResults) {
+  const file = path.relative(root, suite.name);
+  if (suite.status === 'failed' && !suite.assertionResults.some((t) => t.status === 'failed')) {
+    error(`${file} did not run: ${(suite.message || '').split('\n').find((l) => l.trim()) || 'suite failed'}`);
+  }
+  for (const t of suite.assertionResults) results.push({ file, test: t.fullName, status: t.status });
+}
+// An unhandled error (a worker that died, an error thrown after a test ended)
+// can leave every test green; vitest then exits non-zero.
+if (run.status !== 0 && !errors.length && !results.some((r) => r.status === 'failed')) {
+  error(`vitest exited ${run.status} with no failed test: an unhandled error, see the log above`);
+}
+
+const matches = (entry, r) => entry.file === r.file && entry.test === r.test;
+for (const entry of [...excludedTests, ...nonBlockingTests]) {
+  if (!results.some((r) => matches(entry, r))) {
+    error(`${entry.file}${SEP}${entry.test} matches no test; delete the line`, entry.line);
+  }
+}
+
+let passed = 0;
+for (const r of results) {
+  if (r.status === 'passed') passed++;
+  else if (r.status === 'failed') error(`failed: ${r.file}${SEP}${r.test}`);
+  else if (
+    !excludedTests.some((e) => matches(e, r)) &&
+    !nonBlockingTests.some((e) => matches(e, r)) &&
+    !nonBlockingFiles.some((e) => e.file === r.file)
+  ) {
+    error(`skipped without an exception (a skipped test did not run): ${r.file}${SEP}${r.test}`);
+  }
+}
+
+console.log(`Passed: ${passed}. Outside the gate (${list}): ${excludedFiles.length + excludedTests.length + nonBlockingFiles.length + nonBlockingTests.length} lines.`);
+errors.forEach((e) => console.log(e));
+process.exit(errors.length ? 1 : 0);
