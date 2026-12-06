@@ -81,7 +81,8 @@ approval, and only admins can merge. `v*` tags cannot be moved or deleted.
 ## Known debt
 
 - **Lint:** `eslint-suppressions.json` (ESLint bulk suppressions), pruned on
-  04/12/2026 from `develop` (6ae420c): 1,004 errors in 285 files, one count per
+  04/12/2026 from `develop` (6ae420c) and matched on 06/12/2026 to the 1.2 release
+  line (bf8f637): 1,007 errors in 285 files, one count per
   file and rule. A file that goes above its count for a rule fails, showing every
   error of that rule in the file; one that goes below fails too ("suppressions
   left that do not occur anymore"), so a fix lowers the count in the same change:
