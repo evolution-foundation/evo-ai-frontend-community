@@ -1268,7 +1268,7 @@
   },
   "src/services/conversations/conversationService.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 12
+      "count": 13
     }
   },
   "src/services/core/apiAuth.ts": {

@@ -47,6 +47,7 @@ runs:
           -e VITE_WS_URL=wss://ws.smoke.test \
           -e VITE_EVOAI_API_URL=http://core.smoke.test \
           -e VITE_AGENT_PROCESSOR_URL=http://processor.smoke.test \
+          -e VITE_EVOFLOW_API_URL=http://flow.smoke.test \
           evo-frontend-smoke:ci
         for i in $(seq 1 24); do
           state=$(docker inspect --format='{{.State.Status}}' evo-frontend-smoke 2>/dev/null || echo "starting")
