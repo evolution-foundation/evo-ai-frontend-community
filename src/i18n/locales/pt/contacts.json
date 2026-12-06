@@ -1,4 +1,5 @@
 {
+  "templateButtonUrlParam": "Botão {{button}} · link ({{n}})",
   "title": "Contatos",
   "card": {
     "phone": "Telefone",
@@ -555,7 +556,6 @@
     "searchPlaceholder": "Buscar ações agendadas...",
     "bulkCancel": "Cancelar Selecionadas",
     "emptyDescription": "Crie uma nova ação agendada para começar",
-    "pagination": "Página {{page}} de {{totalPages}} ({{total}} total)",
     "messages": {
       "noChannelsConfigured": "Nenhum canal de mensagens configurado. Por favor, configure primeiro um canal de WhatsApp, SMS, Email ou Telegram nas configurações de Canais."
     },
@@ -724,6 +724,11 @@
       "traits": "Atributos do evento",
       "noData": "Sem dados adicionais para este evento",
       "justNow": "agora",
+      "scheduledAction": {
+        "summary": "{{action}} · prevista para {{scheduledFor}}",
+        "reason": "Motivo: {{reason}}",
+        "willRetry": "Nova tentativa agendada"
+      },
       "enriched": {
         "campaign": "Campanha: {{name}}",
         "channel": "Canal: {{label}}",

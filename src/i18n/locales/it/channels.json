@@ -1,4 +1,5 @@
 {
+  "templateButtonUrlParam": "Pulsante {{button}} · link ({{n}})",
   "title": "Canali",
   "subtitle": "Gestisci i tuoi canali di comunicazione",
   "common": {
@@ -1629,6 +1630,7 @@
       "connected": "Connesso",
       "disconnected": "Disconnesso",
       "pending": "In attesa di conferma",
+      "connecting": "Connessione in corso...",
       "error": "Errore",
       "unknown": "Sconosciuto",
       "unmonitored": "Non monitorato",

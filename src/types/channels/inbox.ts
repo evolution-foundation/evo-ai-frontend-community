@@ -7,7 +7,7 @@ import type { PaginatedResponse, PaginationMeta, StandardResponse } from '@/type
 // ============================================
 
 /** Live connection state exposed by /inboxes (EVO-1674). */
-export type InboxConnectionState = 'connected' | 'disconnected' | 'pending' | 'error' | 'unknown';
+export type InboxConnectionState = 'connected' | 'disconnected' | 'pending' | 'connecting' | 'error' | 'unknown';
 
 /**
  * How trustworthy the connection state is: event-fed by the provider,
@@ -724,6 +724,9 @@ export type MessageTemplateVariable = {
   example?: string;
   position?: number;
   component?: 'HEADER' | 'BODY' | 'BUTTONS';
+  /** Set on a dynamic URL button parameter: Meta numbers {{n}} per button, so the
+   *  variable carries which button (index among all buttons) and which {{n}}. */
+  button?: { index: number; parameter: number };
 };
 
 export interface MessageTemplate {

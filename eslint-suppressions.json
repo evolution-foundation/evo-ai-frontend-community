@@ -201,13 +201,13 @@
   },
   "src/components/channels/settings/helpers/widgetHelpers.ts": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 2
+      "count": 1
     },
     "no-empty": {
-      "count": 2
+      "count": 1
     },
     "no-useless-escape": {
-      "count": 6
+      "count": 3
     }
   },
   "src/components/channels/settings/widget/WidgetPreview.tsx": {
@@ -1148,7 +1148,7 @@
   },
   "src/services/account/accountService.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 6
+      "count": 5
     }
   },
   "src/services/agents/agentService.ts": {
@@ -1213,7 +1213,7 @@
   },
   "src/services/automation/automationService.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 34
+      "count": 33
     }
   },
   "src/services/cannedResponses/cannedResponsesService.ts": {
@@ -1358,7 +1358,7 @@
   },
   "src/services/scheduledActions/scheduledActionsService.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 9
+      "count": 8
     }
   },
   "src/services/segments/segmentsService.ts": {
@@ -1456,14 +1456,6 @@
       "count": 3
     }
   },
-  "src/types/automation/macros.ts": {
-    "@typescript-eslint/no-empty-object-type": {
-      "count": 3
-    },
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    }
-  },
   "src/types/campaigns/campaign.ts": {
     "@typescript-eslint/no-empty-object-type": {
       "count": 5
@@ -1507,7 +1499,7 @@
   },
   "src/types/products/product.ts": {
     "@typescript-eslint/no-empty-object-type": {
-      "count": 3
+      "count": 1
     }
   },
   "src/types/settings/account.ts": {
@@ -1530,7 +1522,7 @@
   },
   "src/types/settings/labels.ts": {
     "@typescript-eslint/no-empty-object-type": {
-      "count": 3
+      "count": 1
     }
   },
   "src/types/settings/preChat.ts": {
@@ -1598,11 +1590,6 @@
   },
   "src/utils/retry/retryHelper.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
-  "src/utils/time/formatDateTime.ts": {
-    "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
   },

@@ -1,0 +1,20 @@
+name: Application Tests
+description: >-
+  The whole vitest suite through ci/vitest, minus ci/test-exceptions.txt; a
+  skipped test fails.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: 22
+        cache: npm
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci
+
+    - name: vitest
+      shell: bash
+      run: ci/vitest

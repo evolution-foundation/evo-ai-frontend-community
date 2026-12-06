@@ -1,4 +1,5 @@
 {
+  "templateButtonUrlParam": "Botão {{button}} · link ({{n}})",
   "title": "Canais",
   "subtitle": "Gerencie seus canais de comunicação",
   "common": {
@@ -1750,6 +1751,7 @@
       "connected": "Conectado",
       "disconnected": "Desconectado",
       "pending": "Aguardando confirmação",
+      "connecting": "Conectando...",
       "error": "Erro",
       "unknown": "Desconhecido",
       "unmonitored": "Sem monitoramento",

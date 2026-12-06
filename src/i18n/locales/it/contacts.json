@@ -1,4 +1,5 @@
 {
+  "templateButtonUrlParam": "Pulsante {{button}} · link ({{n}})",
   "title": "Contatti",
   "card": {
     "phone": "Telefono",
@@ -576,7 +577,6 @@
     "searchPlaceholder": "Cerca azioni programmate...",
     "bulkCancel": "Annulla Selezionate",
     "emptyDescription": "Crea una nuova azione programmata per iniziare",
-    "pagination": "Pagina {{page}} di {{totalPages}} ({{total}} totali)",
     "messages": {
       "noChannelsConfigured": "Nessun canale di messaggistica configurato. Si prega di configurare prima un canale WhatsApp, SMS, Email o Telegram nelle impostazioni dei Canali."
     },
@@ -716,6 +716,11 @@
       "traits": "Attributi dell'evento",
       "noData": "Nessun dato aggiuntivo per questo evento",
       "justNow": "adesso",
+      "scheduledAction": {
+        "summary": "{{action}} · prevista per {{scheduledFor}}",
+        "reason": "Motivo: {{reason}}",
+        "willRetry": "Nuovo tentativo pianificato"
+      },
       "enriched": {
         "campaign": "Campagna: {{name}}",
         "channel": "Canale: {{label}}",

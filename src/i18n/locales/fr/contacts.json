@@ -1,4 +1,5 @@
 {
+  "templateButtonUrlParam": "Bouton {{button}} · lien ({{n}})",
   "title": "Contacts",
   "card": {
     "phone": "Téléphone",
@@ -576,7 +577,6 @@
     "searchPlaceholder": "Rechercher des actions programmées...",
     "bulkCancel": "Annuler la Sélection",
     "emptyDescription": "Créez une nouvelle action programmée pour commencer",
-    "pagination": "Page {{page}} sur {{totalPages}} ({{total}} au total)",
     "messages": {
       "noChannelsConfigured": "Aucun canal de messagerie configuré. Veuillez d'abord configurer un canal WhatsApp, SMS, Email ou Telegram dans les paramètres des Canaux."
     },
@@ -716,6 +716,11 @@
       "traits": "Attributs de l'événement",
       "noData": "Aucune donnée supplémentaire pour cet événement",
       "justNow": "à l'instant",
+      "scheduledAction": {
+        "summary": "{{action}} · prévue le {{scheduledFor}}",
+        "reason": "Motif : {{reason}}",
+        "willRetry": "Nouvelle tentative planifiée"
+      },
       "enriched": {
         "campaign": "Campagne : {{name}}",
         "channel": "Canal : {{label}}",
