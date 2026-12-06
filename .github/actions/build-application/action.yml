@@ -1,0 +1,109 @@
+name: Build Application
+description: >-
+  Builds this commit's image with the same Dockerfile and build args as the
+  publish jobs and boots it with its own ENTRYPOINT and CMD, so the bundle, the
+  runtime configuration and the nginx of this commit are tested, not an image
+  already published.
+
+inputs:
+  build-args:
+    description: Build args, same as publishing.
+    default: ""
+  version:
+    description: APP_VERSION of the test image; the boot check looks for it in the bundle.
+    required: true
+  no-cache:
+    description: Build from scratch.
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+
+    - name: Build the image of this commit
+      uses: docker/build-push-action@14487ce63c7a62a4a324b0bfb37086795e31c6c1 # v6.16.0
+      with:
+        context: .
+        file: ./Dockerfile
+        platforms: linux/amd64
+        load: true
+        tags: evo-frontend-smoke:ci
+        build-args: |
+          ${{ inputs.build-args }}
+          APP_VERSION=${{ inputs.version }}
+        no-cache: ${{ inputs.no-cache == 'true' }}
+        cache-from: type=gha,scope=linux/amd64
+        cache-to: type=gha,scope=linux/amd64,mode=max
+
+    # The entrypoint replaces the VITE_* placeholders in the bundle and adjusts
+    # the nginx CSP before starting nginx; a broken entrypoint exits here.
+    - name: Boot with its ENTRYPOINT and CMD
+      shell: bash
+      run: |
+        docker run -d --name evo-frontend-smoke -p 13080:80 \
+          -e VITE_API_URL=http://crm.smoke.test \
+          -e VITE_AUTH_API_URL=http://auth.smoke.test \
+          -e VITE_WS_URL=wss://ws.smoke.test \
+          -e VITE_EVOAI_API_URL=http://core.smoke.test \
+          -e VITE_AGENT_PROCESSOR_URL=http://processor.smoke.test \
+          -e VITE_EVOFLOW_API_URL=http://flow.smoke.test \
+          evo-frontend-smoke:ci
+        for i in $(seq 1 24); do
+          state=$(docker inspect --format='{{.State.Status}}' evo-frontend-smoke 2>/dev/null || echo "starting")
+          echo "[$i/24] evo-frontend state=$state"
+          if [ "$state" = "exited" ] || [ "$state" = "dead" ] || [ "$state" = "restarting" ]; then
+            echo "::error::container crashed (state=$state)"
+            docker logs evo-frontend-smoke 2>&1 | tail -50
+            exit 1
+          fi
+          if curl -fsS --max-time 5 http://localhost:13080/health >/dev/null 2>&1; then exit 0; fi
+          sleep 5
+        done
+        echo "::error::nginx did not answer /health in 120s"
+        exit 1
+
+    - name: Check the page, the runtime configuration and the version
+      shell: bash
+      env:
+        APP_VERSION: ${{ inputs.version }}
+      run: |
+        # `{ ...; exit 1; }`, not a subshell: a subshell exit does not stop the step.
+        page=$(curl -fsS --max-time 10 http://localhost:13080/) || { echo "::error::/ failed: nginx does not serve the app"; exit 1; }
+        echo "$page" | grep -q '<div id="root">' || { echo "::error::/ is not the app's index.html"; exit 1; }
+        # A client route falls back to index.html.
+        curl -fsS --max-time 10 http://localhost:13080/some/client/route | grep -q '<div id="root">' \
+          || { echo "::error::a client route does not fall back to index.html"; exit 1; }
+        # The bundle as the entrypoint left it, read with the runner's grep
+        # (the image has busybox's).
+        html=$(mktemp -d)
+        docker cp evo-frontend-smoke:/usr/share/nginx/html/. "$html"
+        ls "$html"/assets/*.js >/dev/null || { echo "::error::no JS bundle in the image"; exit 1; }
+        if grep -rlq --include='*.js' 'VITE_[A-Z_]*_PLACEHOLDER' "$html"; then
+          echo "::error::a VITE_* placeholder was not replaced at boot"; exit 1
+        fi
+        grep -rlq --include='*.js' 'http://crm.smoke.test' "$html" \
+          || { echo "::error::VITE_API_URL is not in the bundle"; exit 1; }
+        grep -rlqF --include='*.js' "\"$APP_VERSION\"" "$html" \
+          || { echo "::error::the bundle does not carry APP_VERSION=$APP_VERSION"; exit 1; }
+        echo "OK: page, client routes, runtime configuration and version $APP_VERSION."
+
+    - name: Collect logs
+      if: always()
+      shell: bash
+      run: |
+        mkdir -p /tmp/logs
+        echo "commit=$GITHUB_SHA image=$(docker image inspect --format='{{.Id}}' evo-frontend-smoke:ci 2>/dev/null)" > /tmp/logs/image.txt
+        docker logs evo-frontend-smoke > /tmp/logs/evo-frontend.log 2>&1 || true
+
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      if: always()
+      with:
+        name: build-application-logs
+        path: /tmp/logs/
+        retention-days: 7
+
+    - name: Teardown
+      if: always()
+      shell: bash
+      run: docker rm -f evo-frontend-smoke >/dev/null 2>&1 || true
