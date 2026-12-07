@@ -4,15 +4,15 @@ import {
   Archive,
   BookOpenCheck,
   CheckSquare,
-  Copy,
   Edit,
-  ExternalLink,
   File,
   FileText,
   Globe2,
   Image,
   Link,
   Loader2,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plus,
   Search,
   Send,
@@ -21,13 +21,22 @@ import {
   Video,
   X,
 } from 'lucide-react';
-import { Button } from '@evoapi/design-system';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  Button,
+} from '@evoapi/design-system';
 
 import { usePermissions } from '@/contexts/PermissionsContext';
 import { proceduresService } from '@/services/procedures';
 import type {
   Procedure,
-  ProcedureAttachment,
   ProcedureBlock,
   ProcedureBlockType,
   ProcedureFormData,
@@ -37,12 +46,10 @@ import type {
   ProcedureVisibility,
   ProcedureVisibilityScope,
 } from '@/types/procedures';
-import {
-  getAttachmentName,
-  getAttachmentPreviewUrl,
-  getAttachmentUrl,
-  isImageAttachment,
-} from '@/utils/procedureAttachments';
+import ProcedureShowcase, {
+  type ProcedureShowcaseAction,
+  type ProcedureShowcaseShare,
+} from '@/components/procedures/ProcedureShowcase';
 
 type VisibilityDraft = {
   all: boolean;
@@ -64,12 +71,6 @@ type ProcedureDraft = {
   targets: TargetsDraft;
   attachments: File[];
   removeAttachmentIds: string[];
-};
-
-type ImagePreview = {
-  url: string;
-  previewUrl?: string;
-  title: string;
 };
 
 const emptyTargets = (): TargetsDraft => ({
@@ -138,6 +139,13 @@ const labelsByBlock: Record<ProcedureBlockType, string> = {
   file: 'Arquivo',
   link: 'Link',
   button: 'Botao',
+};
+
+const targetLabelsForForm: Record<ProcedureTargetType, string> = {
+  label: 'Etiquetas',
+  product: 'Produtos',
+  inbox: 'Canais/inboxes',
+  pipeline_stage: 'Etapas do funil',
 };
 
 const blockButtons: Array<{ type: ProcedureBlockType; icon: typeof FileText }> = [
@@ -231,160 +239,6 @@ function toPayload(draft: ProcedureDraft): ProcedureFormData {
   };
 }
 
-function ImagePreviewModal({ image, onClose }: { image: ImagePreview; onClose: () => void }) {
-  return (
-    <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label={image.title}
-      onClick={onClose}
-    >
-      <div
-        className="flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-lg bg-slate-950 shadow-2xl"
-        onClick={event => event.stopPropagation()}
-      >
-        <div className="flex items-center justify-between gap-3 border-b border-slate-800 px-4 py-3">
-          <p className="truncate text-sm font-medium text-white">{image.title}</p>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md p-2 text-slate-300 hover:bg-slate-800 hover:text-white"
-            aria-label="Fechar imagem"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="min-h-0 flex-1 bg-black p-3">
-          <img
-            src={image.url}
-            alt={image.title}
-            className="mx-auto max-h-[82vh] w-auto max-w-full object-contain"
-          />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function renderBlock(block: ProcedureBlock, openImagePreview: (image: ImagePreview) => void) {
-  if (block.type === 'heading') {
-    return (
-      <h3 className="text-lg font-semibold text-gray-950">{block.text || 'Titulo sem texto'}</h3>
-    );
-  }
-
-  if (block.type === 'checklist') {
-    return (
-      <div className="flex items-start gap-2 text-sm text-gray-700">
-        <CheckSquare className="mt-0.5 h-4 w-4 text-emerald-600" />
-        <span>{block.text || 'Item do checklist'}</span>
-      </div>
-    );
-  }
-
-  if (block.type === 'image' && block.url) {
-    const title = block.label || block.text || 'Imagem do procedimento';
-    return (
-      <button
-        type="button"
-        onClick={() => openImagePreview({ url: block.url || '', title })}
-        className="block max-w-3xl text-left"
-      >
-        <img
-          src={block.url}
-          alt={title}
-          className="max-h-[420px] w-full rounded-md border border-gray-200 object-contain"
-        />
-      </button>
-    );
-  }
-
-  if (block.type === 'video' && block.url) {
-    return (
-      <video
-        src={block.url}
-        controls
-        className="max-h-[420px] w-full rounded-md border border-gray-200 bg-black"
-      />
-    );
-  }
-
-  if (['file', 'link', 'button'].includes(block.type) && block.url) {
-    return (
-      <a
-        href={block.url}
-        target="_blank"
-        rel="noreferrer"
-        className="inline-flex items-center gap-2 rounded-md border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-      >
-        <File className="h-4 w-4 text-gray-500" />
-        {block.label || block.text || block.url}
-      </a>
-    );
-  }
-
-  if (['image', 'video', 'file', 'link', 'button'].includes(block.type)) {
-    return (
-      <div className="rounded border border-dashed border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-700">
-        <span className="font-medium">{labelsByBlock[block.type]}:</span>{' '}
-        {block.label || block.text || block.url || 'Sem referencia'}
-      </div>
-    );
-  }
-
-  return <p className="text-sm leading-6 text-gray-700">{block.text || 'Texto do procedimento'}</p>;
-}
-
-function renderAttachment(
-  attachment: ProcedureAttachment,
-  openImagePreview: (image: ImagePreview) => void,
-) {
-  const url = getAttachmentUrl(attachment);
-  const previewUrl = getAttachmentPreviewUrl(attachment);
-  const name = getAttachmentName(attachment);
-
-  if (isImageAttachment(attachment) && url) {
-    return (
-      <button
-        key={attachment.id}
-        type="button"
-        onClick={() => openImagePreview({ url, previewUrl, title: name })}
-        className="group block overflow-hidden rounded-md border border-gray-200 bg-white text-left hover:border-blue-300 hover:shadow-sm"
-      >
-        <div className="aspect-video bg-gray-50">
-          <img
-            src={previewUrl}
-            alt={name}
-            loading="lazy"
-            onError={event => {
-              if (event.currentTarget.src !== url) event.currentTarget.src = url;
-            }}
-            className="h-full w-full object-contain transition-transform group-hover:scale-[1.01]"
-          />
-        </div>
-        <div className="flex items-center gap-2 border-t border-gray-200 px-3 py-2 text-sm text-gray-700">
-          <Image className="h-4 w-4 text-blue-500" />
-          <span className="truncate">{name}</span>
-        </div>
-      </button>
-    );
-  }
-
-  return (
-    <a
-      key={attachment.id}
-      href={url}
-      target="_blank"
-      rel="noreferrer"
-      className="flex items-center gap-2 border border-gray-200 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
-    >
-      <File className="h-4 w-4 text-gray-500" />
-      <span className="truncate">{name}</span>
-    </a>
-  );
-}
-
 export default function Procedures() {
   const { can, isReady } = usePermissions();
   const [procedures, setProcedures] = useState<Procedure[]>([]);
@@ -393,7 +247,8 @@ export default function Procedures() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingProcedure, setEditingProcedure] = useState<Procedure | null>(null);
   const [draft, setDraft] = useState<ProcedureDraft>(() => emptyDraft());
-  const [imagePreview, setImagePreview] = useState<ImagePreview | null>(null);
+  const [listCollapsed, setListCollapsed] = useState(false);
+  const [pendingArchive, setPendingArchive] = useState<Procedure | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -602,6 +457,7 @@ export default function Procedures() {
     try {
       await proceduresService.archiveProcedure(procedure.id);
       toast.success('Procedimento arquivado.');
+      setPendingArchive(null);
       setSelectedId(null);
       await loadProcedures();
     } catch (error) {
@@ -612,39 +468,69 @@ export default function Procedures() {
     }
   };
 
-  const deleteProcedure = async (procedure: Procedure) => {
-    if (!can('procedures', 'delete')) {
-      toast.error('Seu perfil nao pode remover procedimentos.');
-      return;
+  const buildShowcaseActions = (procedure: Procedure): ProcedureShowcaseAction[] => {
+    const actions: ProcedureShowcaseAction[] = [];
+    const canPublish = procedure.status !== 'published' && can('procedures', 'publish');
+
+    if (canPublish) {
+      actions.push({
+        key: 'publish',
+        label: 'Publicar',
+        icon: Globe2,
+        tone: 'primary',
+        disabled: saving,
+        onClick: () => publishProcedure(procedure),
+      });
+    }
+    if (can('procedures', 'update')) {
+      actions.push({
+        key: 'edit',
+        label: 'Editar',
+        icon: Edit,
+        tone: canPublish ? 'secondary' : 'primary',
+        onClick: () => openEditDialog(procedure),
+      });
+      actions.push({
+        key: 'archive',
+        label: 'Arquivar',
+        icon: Archive,
+        placement: 'menu',
+        disabled: saving,
+        onClick: () => setPendingArchive(procedure),
+      });
     }
 
-    setSaving(true);
-    try {
-      await proceduresService.deleteProcedure(procedure.id);
-      toast.success('Procedimento removido da lista ativa.');
-      setSelectedId(null);
-      await loadProcedures();
-    } catch (error) {
-      console.error('Error deleting procedure:', error);
-      toast.error('Nao foi possivel remover o procedimento.');
-    } finally {
-      setSaving(false);
-    }
+    return actions;
+  };
+
+  const buildShowcaseShare = (procedure: Procedure): ProcedureShowcaseShare | null => {
+    if (!hasPublicLinkVisibility(procedure)) return null;
+
+    const isPublished = procedure.status === 'published';
+    return {
+      url: procedure.public_token ? getPublicProcedureUrl(procedure) : undefined,
+      message: isPublished
+        ? 'Clique em Gerar link para criar o link de compartilhamento.'
+        : 'Publique o procedimento para gerar o link de compartilhamento.',
+      copyLabel: procedure.public_token ? 'Copiar link' : 'Gerar link',
+      copyDisabled: saving || !isPublished,
+      onCopy: can('procedures', 'share') ? () => copyPublicLink(procedure) : undefined,
+    };
   };
 
   return (
     <div
-      className="flex h-full min-h-0 flex-col bg-gray-50 p-4"
+      className="flex h-full min-h-0 flex-col bg-background p-4"
       data-tour="settings-procedures-page"
     >
-      <div className="mb-4 flex flex-col gap-3 border-b border-gray-200 bg-white px-4 py-4 md:flex-row md:items-center md:justify-between">
+      <div className="mb-4 flex flex-col gap-3 rounded-xl border border-border bg-card px-5 py-4 backdrop-blur md:flex-row md:items-center md:justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase text-blue-700">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent-soft-text)]">
             <BookOpenCheck className="h-4 w-4" />
             Base de atendimento
           </div>
-          <h1 className="mt-1 text-2xl font-semibold text-gray-950">Procedimentos</h1>
-          <p className="mt-1 text-sm text-gray-600">
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">Procedimentos</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             Cadastre passo a passo com midias, escopos de visibilidade e uso interno ou para
             cliente.
           </p>
@@ -658,58 +544,67 @@ export default function Procedures() {
         )}
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[420px_minmax(0,1fr)]">
-        <section className="flex min-h-0 flex-col border border-gray-200 bg-white">
-          <div className="border-b border-gray-200 p-3">
+      <div
+        className={`grid min-h-0 flex-1 grid-cols-1 gap-4 ${
+          listCollapsed ? '' : 'lg:grid-cols-[420px_minmax(0,1fr)]'
+        }`}
+      >
+        <section
+          className={`flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-card backdrop-blur ${
+            listCollapsed ? 'lg:hidden' : ''
+          }`}
+        >
+          <div className="border-b border-border p-3">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
               <input
                 value={searchQuery}
                 onChange={event => setSearchQuery(event.target.value)}
                 placeholder="Buscar por titulo, categoria, tag ou conteudo"
-                className="h-9 w-full rounded-md border border-gray-300 bg-white pl-9 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="h-9 w-full rounded-lg border border-input bg-background pl-9 pr-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
               />
             </div>
           </div>
 
           <div className="min-h-0 flex-1 overflow-auto">
             {loading ? (
-              <div className="flex h-48 items-center justify-center text-sm text-gray-500">
+              <div className="flex h-48 items-center justify-center text-sm text-muted-foreground">
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 Carregando procedimentos...
               </div>
             ) : filteredProcedures.length === 0 ? (
-              <div className="flex h-48 flex-col items-center justify-center px-8 text-center text-sm text-gray-500">
-                <BookOpenCheck className="mb-3 h-8 w-8 text-gray-300" />
+              <div className="flex h-48 flex-col items-center justify-center px-8 text-center text-sm text-muted-foreground">
+                <BookOpenCheck className="mb-3 h-8 w-8 opacity-40" />
                 Nenhum procedimento encontrado.
               </div>
             ) : (
-              <div className="divide-y divide-gray-100">
+              <div className="space-y-1 p-2">
                 {filteredProcedures.map(procedure => (
                   <button
                     key={procedure.id}
                     type="button"
                     onClick={() => setSelectedId(procedure.id)}
-                    className={`w-full px-4 py-3 text-left transition ${
+                    aria-current={selectedProcedure?.id === procedure.id}
+                    className={`relative w-full rounded-lg px-4 py-3 text-left transition ${
                       selectedProcedure?.id === procedure.id
-                        ? 'bg-blue-50'
-                        : 'bg-white hover:bg-gray-50'
+                        ? 'bg-[var(--primary-soft)] ring-1 ring-primary/20 before:absolute before:inset-y-3 before:left-0 before:w-1 before:rounded-full before:bg-primary'
+                        : 'hover:bg-muted'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-gray-950">
+                        <p className="truncate text-sm font-semibold text-foreground">
                           {procedure.title}
                         </p>
-                        <p className="mt-1 line-clamp-2 text-xs leading-5 text-gray-600">
+                        <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">
                           {procedure.description || 'Sem descricao'}
                         </p>
                       </div>
                       <span
-                        className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
+                        className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${
                           procedure.status === 'published'
-                            ? 'bg-emerald-100 text-emerald-700'
-                            : 'bg-gray-100 text-gray-700'
+                            ? 'bg-[var(--success)]/10 text-[var(--success)]'
+                            : 'bg-muted text-muted-foreground ring-1 ring-border'
                         }`}
                       >
                         {procedure.status === 'published' ? 'Publicado' : 'Rascunho'}
@@ -717,17 +612,17 @@ export default function Procedures() {
                     </div>
                     <div className="mt-3 flex flex-wrap gap-1">
                       {procedure.category && (
-                        <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-700">
+                        <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-xs text-[var(--accent-soft-text)]">
                           {procedure.category}
                         </span>
                       )}
-                      <span className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700">
+                      <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-xs text-[var(--primary-soft-text)]">
                         {labelsByUsageMode[procedure.usage_mode]}
                       </span>
                       {procedure.visibility.slice(0, 3).map(visibility => (
                         <span
                           key={`${visibility.scope_type}-${visibility.scope_id || 'global'}`}
-                          className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-700"
+                          className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground ring-1 ring-border"
                         >
                           {labelsByScope[visibility.scope_type]}
                         </span>
@@ -740,154 +635,33 @@ export default function Procedures() {
           </div>
         </section>
 
-        <section className="min-h-0 overflow-auto border border-gray-200 bg-white">
+        <section className="min-h-0 overflow-auto rounded-xl border border-border bg-background/40">
           {selectedProcedure ? (
-            <div className="mx-auto max-w-4xl p-6">
-              <div className="flex flex-col gap-3 border-b border-gray-200 pb-5 md:flex-row md:items-start md:justify-between">
-                <div>
-                  <div className="flex flex-wrap gap-2">
-                    <span className="rounded bg-blue-100 px-2 py-1 text-xs font-medium text-blue-700">
-                      {labelsByUsageMode[selectedProcedure.usage_mode]}
-                    </span>
-                    {hasPublicLinkVisibility(selectedProcedure) && (
-                      <span className="inline-flex items-center rounded bg-emerald-100 px-2 py-1 text-xs font-medium text-emerald-700">
-                        <Globe2 className="mr-1 h-3 w-3" />
-                        Link publico ativo
-                      </span>
-                    )}
-                  </div>
-                  <h2 className="mt-3 text-2xl font-semibold text-gray-950">
-                    {selectedProcedure.title}
-                  </h2>
-                  <p className="mt-2 text-sm leading-6 text-gray-600">
-                    {selectedProcedure.description || 'Sem descricao cadastrada.'}
-                  </p>
-                </div>
-
-                <div className="flex shrink-0 flex-wrap gap-2">
-                  {can('procedures', 'update') && (
-                    <Button variant="outline" onClick={() => openEditDialog(selectedProcedure)}>
-                      <Edit className="mr-2 h-4 w-4" />
-                      Editar
-                    </Button>
-                  )}
-                  {selectedProcedure.status !== 'published' && can('procedures', 'publish') && (
-                    <Button onClick={() => publishProcedure(selectedProcedure)} disabled={saving}>
-                      <Globe2 className="mr-2 h-4 w-4" />
-                      Publicar
-                    </Button>
-                  )}
-                  {hasPublicLinkVisibility(selectedProcedure) && can('procedures', 'share') && (
-                    <Button
-                      variant="outline"
-                      onClick={() => copyPublicLink(selectedProcedure)}
-                      disabled={saving || selectedProcedure.status !== 'published'}
-                      title={
-                        selectedProcedure.public_token
-                          ? getPublicProcedureUrl(selectedProcedure)
-                          : 'Publique o procedimento para gerar o link publico'
-                      }
-                    >
-                      <Copy className="mr-2 h-4 w-4" />
-                      {selectedProcedure.public_token ? 'Copiar link' : 'Gerar link'}
-                    </Button>
-                  )}
-                  {can('procedures', 'update') && (
-                    <Button
-                      variant="outline"
-                      onClick={() => archiveProcedure(selectedProcedure)}
-                      disabled={saving}
-                    >
-                      <Archive className="mr-2 h-4 w-4" />
-                      Arquivar
-                    </Button>
-                  )}
-                  {can('procedures', 'delete') && (
-                    <Button
-                      variant="destructive"
-                      onClick={() => deleteProcedure(selectedProcedure)}
-                      disabled={saving}
-                    >
-                      <Trash2 className="mr-2 h-4 w-4" />
-                      Remover
-                    </Button>
-                  )}
-                </div>
-              </div>
-
-              {hasPublicLinkVisibility(selectedProcedure) && (
-                <div className="mt-4 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3">
-                  <p className="text-xs font-semibold uppercase text-emerald-700">Link publico</p>
-                  {selectedProcedure.public_token ? (
-                    <div className="mt-2 flex flex-col gap-2 md:flex-row md:items-center">
-                      <code className="min-w-0 flex-1 truncate rounded border border-emerald-200 bg-white px-3 py-2 text-sm text-emerald-900">
-                        {getPublicProcedureUrl(selectedProcedure)}
-                      </code>
-                      <a
-                        href={getPublicProcedureUrl(selectedProcedure)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center justify-center rounded-md border border-emerald-300 px-3 py-2 text-sm font-medium text-emerald-800 hover:bg-emerald-100"
-                      >
-                        <ExternalLink className="mr-2 h-4 w-4" />
-                        Abrir
-                      </a>
-                    </div>
+            <div className="mx-auto max-w-5xl p-4 md:p-6">
+              <div className="mb-3 hidden justify-end lg:flex">
+                <button
+                  type="button"
+                  onClick={() => setListCollapsed(collapsed => !collapsed)}
+                  className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                >
+                  {listCollapsed ? (
+                    <PanelLeftOpen className="h-4 w-4" />
                   ) : (
-                    <p className="mt-1 text-sm text-emerald-800">
-                      {selectedProcedure.status === 'published'
-                        ? 'Clique em Gerar link para criar o link de compartilhamento.'
-                        : 'Publique o procedimento para gerar o link de compartilhamento.'}
-                    </p>
+                    <PanelLeftClose className="h-4 w-4" />
                   )}
-                </div>
-              )}
-
-              <div className="mt-5 grid gap-4 md:grid-cols-3">
-                <div className="border border-gray-200 p-3">
-                  <p className="text-xs font-semibold uppercase text-gray-500">Categoria</p>
-                  <p className="mt-1 text-sm text-gray-900">
-                    {selectedProcedure.category || 'Sem categoria'}
-                  </p>
-                </div>
-                <div className="border border-gray-200 p-3">
-                  <p className="text-xs font-semibold uppercase text-gray-500">Tags</p>
-                  <p className="mt-1 text-sm text-gray-900">
-                    {selectedProcedure.tags.join(', ') || 'Sem tags'}
-                  </p>
-                </div>
-                <div className="border border-gray-200 p-3">
-                  <p className="text-xs font-semibold uppercase text-gray-500">Visibilidade</p>
-                  <p className="mt-1 text-sm text-gray-900">
-                    {selectedProcedure.visibility
-                      .map(item => labelsByScope[item.scope_type])
-                      .join(', ') || 'Todos'}
-                  </p>
-                </div>
+                  {listCollapsed ? 'Mostrar lista' : 'Expandir leitura'}
+                </button>
               </div>
-
-              <div className="mt-6 space-y-4">
-                {selectedProcedure.content_blocks.map(block => (
-                  <div key={block.id} className="border-l-2 border-blue-200 pl-4">
-                    {renderBlock(block, setImagePreview)}
-                  </div>
-                ))}
-              </div>
-
-              {selectedProcedure.attachments.length > 0 && (
-                <div className="mt-8 border-t border-gray-200 pt-5">
-                  <h3 className="text-sm font-semibold text-gray-950">Anexos</h3>
-                  <div className="mt-3 grid gap-3 md:grid-cols-2">
-                    {selectedProcedure.attachments.map(attachment =>
-                      renderAttachment(attachment, setImagePreview),
-                    )}
-                  </div>
-                </div>
-              )}
+              <ProcedureShowcase
+                procedure={selectedProcedure}
+                variant="internal"
+                actions={buildShowcaseActions(selectedProcedure)}
+                share={buildShowcaseShare(selectedProcedure)}
+              />
             </div>
           ) : (
-            <div className="flex h-full min-h-[320px] flex-col items-center justify-center text-center text-sm text-gray-500">
-              <BookOpenCheck className="mb-3 h-10 w-10 text-gray-300" />
+            <div className="flex h-full min-h-[320px] flex-col items-center justify-center text-center text-sm text-muted-foreground">
+              <BookOpenCheck className="mb-3 h-10 w-10 opacity-40" />
               Selecione ou crie um procedimento.
             </div>
           )}
@@ -895,21 +669,21 @@ export default function Procedures() {
       </div>
 
       {dialogOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
-          <div className="flex max-h-[94vh] w-full max-w-[1280px] flex-col overflow-hidden rounded-lg border border-slate-700 bg-slate-950 text-slate-100 shadow-2xl">
-            <div className="flex items-start justify-between gap-4 border-b border-slate-800 px-6 py-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <div className="flex max-h-[94vh] w-full max-w-[1280px] flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl">
+            <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
               <div>
-                <h2 className="text-xl font-semibold text-white">
+                <h2 className="text-xl font-semibold text-foreground">
                   {editingProcedure ? 'Editar procedimento' : 'Novo procedimento'}
                 </h2>
-                <p className="mt-1 max-w-3xl text-sm text-slate-300">
+                <p className="mt-1 max-w-3xl text-sm text-foreground/80">
                   Defina conteudo, anexos, permissao de uso e onde o passo a passo fica disponivel.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setDialogOpen(false)}
-                className="rounded-md p-2 text-slate-400 hover:bg-slate-900 hover:text-white"
+                className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
                 aria-label="Fechar"
               >
                 <X className="h-5 w-5" />
@@ -920,17 +694,17 @@ export default function Procedures() {
               <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
                 <div className="min-w-0 space-y-5">
                   <div className="grid gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(220px,0.6fr)]">
-                    <label className="space-y-1 text-sm font-medium text-slate-300">
+                    <label className="space-y-1 text-sm font-medium text-foreground/80">
                       Titulo
                       <input
                         value={draft.title}
                         onChange={event =>
                           setDraft(current => ({ ...current, title: event.target.value }))
                         }
-                        className="h-11 w-full rounded-md border border-slate-700 bg-slate-900 px-3 text-sm text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                        className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
                       />
                     </label>
-                    <label className="space-y-1 text-sm font-medium text-slate-300">
+                    <label className="space-y-1 text-sm font-medium text-foreground/80">
                       Categoria
                       <input
                         value={draft.category}
@@ -938,12 +712,12 @@ export default function Procedures() {
                           setDraft(current => ({ ...current, category: event.target.value }))
                         }
                         placeholder="Ex: Financeiro, suporte, implantacao"
-                        className="h-11 w-full rounded-md border border-slate-700 bg-slate-900 px-3 text-sm text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                        className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
                       />
                     </label>
                   </div>
 
-                  <label className="space-y-1 text-sm font-medium text-slate-300">
+                  <label className="space-y-1 text-sm font-medium text-foreground/80">
                     Descricao
                     <textarea
                       value={draft.description}
@@ -951,12 +725,12 @@ export default function Procedures() {
                         setDraft(current => ({ ...current, description: event.target.value }))
                       }
                       rows={3}
-                      className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
                     />
                   </label>
 
                   <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_220px]">
-                    <label className="space-y-1 text-sm font-medium text-slate-300">
+                    <label className="space-y-1 text-sm font-medium text-foreground/80">
                       Tags
                       <input
                         value={draft.tags}
@@ -964,10 +738,10 @@ export default function Procedures() {
                           setDraft(current => ({ ...current, tags: event.target.value }))
                         }
                         placeholder="separe por virgula"
-                        className="h-11 w-full rounded-md border border-slate-700 bg-slate-900 px-3 text-sm text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                        className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
                       />
                     </label>
-                    <label className="space-y-1 text-sm font-medium text-slate-300">
+                    <label className="space-y-1 text-sm font-medium text-foreground/80">
                       Uso permitido
                       <select
                         value={draft.usageMode}
@@ -977,7 +751,7 @@ export default function Procedures() {
                             usageMode: event.target.value as ProcedureUsageMode,
                           }))
                         }
-                        className="h-11 w-full rounded-md border border-slate-700 bg-slate-900 px-3 text-sm text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                        className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
                       >
                         <option value="internal">Somente interno</option>
                         <option value="customer">Enviar ao cliente</option>
@@ -986,9 +760,14 @@ export default function Procedures() {
                     </label>
                   </div>
 
-                  <div className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900/40">
-                    <div className="flex flex-col gap-3 border-b border-slate-800 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
-                      <p className="text-sm font-semibold text-white">Blocos do passo a passo</p>
+                  <div className="overflow-hidden rounded-xl border border-border bg-muted/50">
+                    <div className="flex flex-col gap-3 border-b border-border px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
+                      <div>
+                        <p className="text-sm font-semibold text-foreground">Blocos do passo a passo</p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          Cada bloco Titulo inicia um novo passo na pagina do procedimento.
+                        </p>
+                      </div>
                       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:flex lg:flex-wrap">
                         {blockButtons.map(({ type, icon: Icon }) => (
                           <Button
@@ -1009,16 +788,16 @@ export default function Procedures() {
                       {draft.blocks.map((block, index) => (
                         <div
                           key={block.id}
-                          className="rounded-lg border border-slate-800 bg-slate-950 p-4"
+                          className="rounded-xl border border-border bg-background p-4 shadow-sm"
                         >
                           <div className="mb-2 flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold uppercase text-slate-400">
+                            <span className="text-xs font-semibold uppercase text-muted-foreground">
                               {index + 1}. {labelsByBlock[block.type]}
                             </span>
                             <button
                               type="button"
                               onClick={() => removeBlock(block.id)}
-                              className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                              className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
                               aria-label="Remover bloco"
                             >
                               <X className="h-4 w-4" />
@@ -1033,7 +812,7 @@ export default function Procedures() {
                                   updateBlock(block.id, { label: event.target.value })
                                 }
                                 placeholder="Rotulo"
-                                className="h-10 rounded-md border border-slate-700 bg-slate-900 px-3 text-sm text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                                className="h-10 rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
                               />
                               <input
                                 value={block.url || ''}
@@ -1041,7 +820,7 @@ export default function Procedures() {
                                   updateBlock(block.id, { url: event.target.value })
                                 }
                                 placeholder="URL"
-                                className="h-10 rounded-md border border-slate-700 bg-slate-900 px-3 text-sm text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                                className="h-10 rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
                               />
                             </div>
                           )}
@@ -1051,7 +830,7 @@ export default function Procedures() {
                             onChange={event => updateBlock(block.id, { text: event.target.value })}
                             rows={block.type === 'paragraph' ? 4 : 2}
                             placeholder="Conteudo do bloco"
-                            className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
                           />
                         </div>
                       ))}
@@ -1060,11 +839,12 @@ export default function Procedures() {
                 </div>
 
                 <aside className="min-w-0 space-y-4">
-                  <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-4">
-                    <p className="text-sm font-semibold text-white">Visibilidade</p>
-                    <label className="mt-3 flex items-center gap-2 text-sm text-slate-300">
+                  <div className="rounded-xl border border-border bg-muted/50 p-4">
+                    <p className="text-sm font-semibold text-foreground">Visibilidade</p>
+                    <label className="mt-3 flex items-center gap-2 text-sm text-foreground/80">
                       <input
                         type="checkbox"
+                        className="h-4 w-4 accent-[var(--primary)]"
                         checked={draft.visibility.all}
                         onChange={event =>
                           setDraft(current => ({
@@ -1075,9 +855,10 @@ export default function Procedures() {
                       />
                       Todos os atendentes
                     </label>
-                    <label className="mt-2 flex items-center gap-2 text-sm text-slate-300">
+                    <label className="mt-2 flex items-center gap-2 text-sm text-foreground/80">
                       <input
                         type="checkbox"
+                        className="h-4 w-4 accent-[var(--primary)]"
                         checked={draft.visibility.publicLink}
                         onChange={event =>
                           setDraft(current => ({
@@ -1088,7 +869,7 @@ export default function Procedures() {
                       />
                       Gerar link publico
                     </label>
-                    <label className="mt-3 block text-sm font-medium text-slate-300">
+                    <label className="mt-3 block text-sm font-medium text-foreground/80">
                       IDs de times
                       <textarea
                         value={draft.visibility.teamIds}
@@ -1100,10 +881,10 @@ export default function Procedures() {
                         }
                         rows={3}
                         placeholder="Um UUID por linha"
-                        className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                        className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
                       />
                     </label>
-                    <label className="mt-3 block text-sm font-medium text-slate-300">
+                    <label className="mt-3 block text-sm font-medium text-foreground/80">
                       IDs de canais/inboxes
                       <textarea
                         value={draft.visibility.inboxIds}
@@ -1115,22 +896,22 @@ export default function Procedures() {
                         }
                         rows={3}
                         placeholder="Um UUID por linha"
-                        className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                        className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
                       />
                     </label>
                   </div>
 
-                  <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-4">
-                    <p className="text-sm font-semibold text-white">Sugestoes automaticas</p>
-                    <p className="mt-1 text-xs text-slate-400">
+                  <div className="rounded-xl border border-border bg-muted/50 p-4">
+                    <p className="text-sm font-semibold text-foreground">Sugestoes automaticas</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
                       Cadastre IDs para preparar sugestao por etiqueta, produto, inbox ou etapa.
                     </p>
                     {Object.keys(draft.targets).map(targetType => (
                       <label
                         key={targetType}
-                        className="mt-3 block text-sm font-medium text-slate-300"
+                        className="mt-3 block text-sm font-medium text-foreground/80"
                       >
-                        {targetType}
+                        {targetLabelsForForm[targetType as ProcedureTargetType]}
                         <textarea
                           value={draft.targets[targetType as ProcedureTargetType]}
                           onChange={event =>
@@ -1140,15 +921,16 @@ export default function Procedures() {
                             }))
                           }
                           rows={2}
-                          className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                          placeholder="Um ID por linha"
+                          className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
                         />
                       </label>
                     ))}
                   </div>
 
-                  <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-4">
-                    <p className="text-sm font-semibold text-white">Anexos</p>
-                    <label className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-slate-700 px-3 py-5 text-sm text-slate-300 hover:bg-slate-900">
+                  <div className="rounded-xl border border-border bg-muted/50 p-4">
+                    <p className="text-sm font-semibold text-foreground">Anexos</p>
+                    <label className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-input bg-background px-3 py-5 text-sm text-foreground/80 transition hover:border-ring hover:bg-[var(--primary-soft)]">
                       <Upload className="h-4 w-4" />
                       Adicionar arquivos
                       <input type="file" multiple className="hidden" onChange={handleFileChange} />
@@ -1158,7 +940,7 @@ export default function Procedures() {
                         {draft.attachments.map(file => (
                           <div
                             key={`${file.name}-${file.size}`}
-                            className="flex items-center justify-between gap-2 text-xs text-slate-300"
+                            className="flex items-center justify-between gap-2 text-xs text-foreground/80"
                           >
                             <span className="truncate">{file.name}</span>
                             <span>{Math.ceil(file.size / 1024)} KB</span>
@@ -1177,8 +959,8 @@ export default function Procedures() {
                               onClick={() => markAttachmentForRemoval(attachment.id)}
                               className={`flex w-full items-center justify-between gap-2 rounded border px-2 py-1 text-left text-xs ${
                                 removing
-                                  ? 'border-red-500/40 bg-red-500/10 text-red-300'
-                                  : 'border-slate-700 text-slate-300'
+                                  ? 'border-destructive/40 bg-destructive/10 text-destructive line-through'
+                                  : 'border-border bg-background text-foreground/80 hover:border-destructive/40'
                               }`}
                             >
                               <span className="truncate">
@@ -1197,7 +979,7 @@ export default function Procedures() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-slate-800 px-6 py-4">
+            <div className="flex justify-end gap-2 border-t border-border px-6 py-4">
               <Button variant="outline" onClick={() => setDialogOpen(false)} disabled={saving}>
                 Cancelar
               </Button>
@@ -1210,9 +992,39 @@ export default function Procedures() {
         </div>
       )}
 
-      {imagePreview && (
-        <ImagePreviewModal image={imagePreview} onClose={() => setImagePreview(null)} />
-      )}
+      <AlertDialog
+        open={Boolean(pendingArchive)}
+        onOpenChange={open => {
+          if (!open && !saving) setPendingArchive(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Arquivar procedimento?</AlertDialogTitle>
+            <AlertDialogDescription>
+              O procedimento <strong>{pendingArchive?.title}</strong> saira da lista ativa e o link
+              publico, se existir, deixara de funcionar para os clientes.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={saving}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={event => {
+                event.preventDefault();
+                if (pendingArchive) archiveProcedure(pendingArchive);
+              }}
+              disabled={saving}
+            >
+              {saving ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Archive className="mr-2 h-4 w-4" />
+              )}
+              Arquivar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
