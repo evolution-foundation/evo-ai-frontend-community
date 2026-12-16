@@ -6,8 +6,12 @@ import { extractError } from '@/utils/apiHelpers';
 // format_validation_errors; the legacy { field, message } and { field: [msgs] } shapes
 // stay supported for resilience.
 export function toFieldErrors(error: unknown): Record<string, string> {
-  const { details } = extractError(error);
   const out: Record<string, string> = {};
+  // Server faults (5xx) carry diagnostics in `details` (exception_class, backtrace), not
+  // per-field messages. Treating them as field errors would hide the failure entirely.
+  const status = (error as { response?: { status?: number } } | null)?.response?.status;
+  if (status !== undefined && status >= 500) return out;
+  const { details } = extractError(error);
   if (Array.isArray(details)) {
     details.forEach((d) => {
       if (d && typeof d === 'object' && 'field' in d) {

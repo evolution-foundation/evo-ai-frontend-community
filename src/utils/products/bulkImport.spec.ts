@@ -5,6 +5,7 @@ import {
   normalizeServerErrorMessage,
   unmappedRequiredFields,
   validateAll,
+  validateFetchedItem,
 } from './bulkImport';
 
 describe('bulkImport (EVO-1734) — autoMap', () => {
@@ -71,6 +72,33 @@ describe('bulkImport (EVO-1734) — buildBulkItem', () => {
       stock: 'stock_quantity',
     });
     expect(errors).toContainEqual({ field: 'stock_quantity', message: 'must_be_integer' });
+  });
+
+  it.each([
+    ['2147483647', null],
+    ['0', null],
+    ['2147483648', 'stock_too_large'],
+    ['99999999999', 'stock_too_large'],
+    ['-1', 'must_be_non_negative'],
+    ['1.5', 'must_be_integer'],
+  ])('stock %s -> %s', (raw, expected) => {
+    const { errors } = buildBulkItem(['x', raw], ['name', 'stock'], { name: 'name', stock: 'stock_quantity' });
+    const stock = errors.filter((e) => e.field === 'stock_quantity');
+    expect(stock.map((e) => e.message)).toEqual(expected ? [expected] : []);
+  });
+
+  it('flags connector rows with out-of-range stock', () => {
+    expect(validateFetchedItem({ name: 'x', stock_quantity: 2147483648 })).toEqual([
+      { field: 'stock_quantity', message: 'stock_too_large' },
+    ]);
+    expect(validateFetchedItem({ name: 'x', stock_quantity: 2147483647 })).toEqual([]);
+    expect(validateFetchedItem({ name: 'x', stock_quantity: -3 })).toHaveLength(1);
+    expect(validateFetchedItem({ name: 'x', stock_quantity: 2.5 })).toHaveLength(1);
+    expect(validateFetchedItem({ name: 'x' })).toEqual([]);
+  });
+
+  it('maps the server range message', () => {
+    expect(normalizeServerErrorMessage('must be less than or equal to 2147483647')).toBe('stock_too_large');
   });
 
   it('splits labels on , ; |', () => {

@@ -22,6 +22,7 @@ import {
   TabsList,
   TabsTrigger,
 } from '@evoapi/design-system';
+import { MAX_STOCK, validateStock } from '@/utils/products/stock';
 import { Plus, Trash2, Upload, X, ImageIcon } from 'lucide-react';
 import type {
   Product,
@@ -56,6 +57,12 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_IMAGES_PER_PRODUCT = 10;
 
 type RejectedFile = { name: string; reason: 'invalidType' | 'tooLarge' | 'tooMany' };
+
+function stockError(value: number | null | undefined, t: (k: string) => string): string | undefined {
+  const violation = validateStock(value);
+  if (!violation) return undefined;
+  return t(violation === 'stock_too_large' ? 'validation.stockMax' : 'validation.stockInvalid');
+}
 
 // Empty input → null; non-numeric input (e.g. a pasted string) → null instead of NaN,
 // which would otherwise leak into the payload and bypass form validation.
@@ -151,8 +158,17 @@ export default function ProductModal({ open, product, loading, errors, onOpenCha
     if (form.default_price == null) e.default_price = t('validation.priceRequired');
     else if (form.default_price < 0) e.default_price = t('validation.priceMin');
     if (form.purchase_url && !URL_REGEX.test(form.purchase_url)) e.purchase_url = t('validation.urlInvalid');
+    if (isPhysical) {
+      const se = stockError(form.stock_quantity, t);
+      if (se) e.stock_quantity = se;
+      variants.forEach((v, idx) => {
+        if (v._destroy) return;
+        const ve = stockError(v.stock_quantity, t);
+        if (ve) e[`variant_${idx}_stock`] = ve;
+      });
+    }
     return e;
-  }, [form.name, form.default_price, form.purchase_url, t]);
+  }, [form.name, form.default_price, form.purchase_url, form.stock_quantity, isPhysical, variants, t]);
 
   const fieldError = (key: string): string | undefined =>
     errors?.[key] ?? (submitAttempted || touched[key] ? clientErrors[key] : undefined);
@@ -184,7 +200,8 @@ export default function ProductModal({ open, product, loading, errors, onOpenCha
   const handleSubmit = async () => {
     setSubmitAttempted(true);
     if (!canSubmit) {
-      setActiveTab('general');
+      const onlyVariantErrors = Object.keys(clientErrors).every((k) => k.startsWith('variant_'));
+      setActiveTab(onlyVariantErrors ? 'variants' : 'general');
       return;
     }
 
@@ -381,11 +398,18 @@ export default function ProductModal({ open, product, loading, errors, onOpenCha
                     id="p-stock"
                     type="number"
                     min={0}
+                    max={MAX_STOCK}
+                    step={1}
                     value={form.stock_quantity ?? ''}
                     onChange={(e) =>
                       setForm({ ...form, stock_quantity: toNumberOrNull(e.target.value) })
                     }
+                    onBlur={() => markTouched('stock_quantity')}
+                    aria-invalid={Boolean(fieldError('stock_quantity'))}
                   />
+                  {fieldError('stock_quantity') && (
+                    <p className="text-xs text-destructive">{fieldError('stock_quantity')}</p>
+                  )}
                 </div>
               )}
 
@@ -562,13 +586,20 @@ export default function ProductModal({ open, product, loading, errors, onOpenCha
                           id={`p-variant-${idx}-stock`}
                           type="number"
                           min={0}
+                          max={MAX_STOCK}
+                          step={1}
                           value={variant.stock_quantity ?? ''}
                           onChange={(e) =>
                             handleVariantChange(idx, {
                               stock_quantity: toNumberOrNull(e.target.value),
                             })
                           }
+                          onBlur={() => markTouched(`variant_${idx}_stock`)}
+                          aria-invalid={Boolean(fieldError(`variant_${idx}_stock`))}
                         />
+                        {fieldError(`variant_${idx}_stock`) && (
+                          <p className="text-xs text-destructive">{fieldError(`variant_${idx}_stock`)}</p>
+                        )}
                       </div>
                     )}
                     <div className="col-span-1 flex justify-end">

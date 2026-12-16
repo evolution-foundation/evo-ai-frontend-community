@@ -56,4 +56,21 @@ describe('toFieldErrors', () => {
     const err = error422(undefined);
     expect(toFieldErrors(err)).toEqual({});
   });
+
+  it('ignores 5xx diagnostics so the caller falls back to the generic toast', () => {
+    const err = {
+      response: {
+        status: 500,
+        data: {
+          success: false,
+          error: {
+            code: 'INTERNAL_ERROR',
+            message: '99999999999 is out of range',
+            details: { exception_class: 'ActiveModel::RangeError', backtrace: ['x'] },
+          },
+        },
+      },
+    };
+    expect(toFieldErrors(err)).toEqual({});
+  });
 });

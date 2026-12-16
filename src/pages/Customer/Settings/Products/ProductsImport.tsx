@@ -47,6 +47,7 @@ import {
   REQUIRED_FIELDS,
   unmappedRequiredFields,
   validateAll,
+  validateFetchedItem,
   type BulkField,
   type BulkItem,
   type RowValidation,
@@ -83,6 +84,12 @@ const HELP_STEPS: Record<ProductImportSource, string[]> = {
   shopify: ['step1', 'step2', 'step3', 'step4'],
 };
 
+function parseStock(value: unknown): number | undefined {
+  if (value === undefined || value === null || value === '') return undefined;
+  const n = Number(value);
+  return n;
+}
+
 /** A connector item arrives mapped, but numeric fields come as the store's raw strings. */
 function toBulkItem(raw: FetchedProductItem): BulkItem {
   const price = raw.default_price;
@@ -97,7 +104,7 @@ function toBulkItem(raw: FetchedProductItem): BulkItem {
     currency: raw.currency,
     purchase_url: raw.purchase_url || undefined,
     status: raw.status,
-    stock_quantity: raw.stock_quantity ?? undefined,
+    stock_quantity: parseStock(raw.stock_quantity),
     labels: raw.labels,
     // /products/bulk downloads + attaches these server-side (EVO-2226).
     image_urls: raw.image_urls,
@@ -183,12 +190,10 @@ export default function ProductsImport() {
         toast.error(t('import.credentials.noProducts'));
         return;
       }
-      const fetched: RowValidation[] = items.map((raw, index) => ({
-        index,
-        csvLine: index + 1,
-        item: toBulkItem(raw),
-        errors: [],
-      }));
+      const fetched: RowValidation[] = items.map((raw, index) => {
+        const item = toBulkItem(raw);
+        return { index, csvLine: index + 1, item, errors: validateFetchedItem(item) };
+      });
       setValidations(fetched);
       setFetchCount(fetched.length);
       // Shown on the preview so a partial fetch does not read as a complete import.
