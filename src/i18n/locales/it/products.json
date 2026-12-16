@@ -298,6 +298,8 @@
     "nameRequired": "Il nome è obbligatorio",
     "priceRequired": "Il prezzo è obbligatorio",
     "priceMin": "Il prezzo deve essere 0 o maggiore",
+    "stockInvalid": "La scorta deve essere un numero intero, 0 o maggiore",
+    "stockMax": "La scorta non può superare 2.147.483.647",
     "urlInvalid": "Inserisci un URL valido (http/https)",
     "requiredLegend": "I campi contrassegnati con * sono obbligatori",
     "skuTaken": "Questo SKU è già in uso",

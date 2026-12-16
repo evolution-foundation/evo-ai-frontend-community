@@ -172,4 +172,65 @@ describe('ProductModal (EVO-1783 Phase 1)', () => {
     expect(submitSpy).not.toHaveBeenCalled();
     expect(screen.getByText('validation.priceRequired')).toBeTruthy();
   });
+  describe('stock quantity range (Postgres integer, 4 bytes)', () => {
+    it('blocks submit and shows an inline error when stock exceeds 2147483647', () => {
+      const submitSpy = vi.fn(async () => {});
+      render(
+        <ProductModal open product={baseProduct({ kind: 'physical' })} loading={false} onOpenChange={noop} onSubmit={submitSpy} />,
+      );
+      fireEvent.change(document.getElementById('p-stock') as HTMLInputElement, { target: { value: '99999999999' } });
+      fireEvent.click(screen.getByText('actions.update').closest('button') as HTMLButtonElement);
+      expect(submitSpy).not.toHaveBeenCalled();
+      expect(screen.getByText('validation.stockMax')).toBeTruthy();
+    });
+
+    it('rejects fractional stock', () => {
+      const submitSpy = vi.fn(async () => {});
+      render(
+        <ProductModal open product={baseProduct({ kind: 'physical' })} loading={false} onOpenChange={noop} onSubmit={submitSpy} />,
+      );
+      fireEvent.change(document.getElementById('p-stock') as HTMLInputElement, { target: { value: '1.5' } });
+      fireEvent.click(screen.getByText('actions.update').closest('button') as HTMLButtonElement);
+      expect(submitSpy).not.toHaveBeenCalled();
+      expect(screen.getByText('validation.stockInvalid')).toBeTruthy();
+    });
+
+    it('declares the numeric bounds on the stock input (min/max/step)', () => {
+      render(
+        <ProductModal open product={baseProduct({ kind: 'physical' })} loading={false} onOpenChange={noop} onSubmit={onSubmit} />,
+      );
+      const input = document.getElementById('p-stock') as HTMLInputElement;
+      expect(input.getAttribute('min')).toBe('0');
+      expect(input.getAttribute('max')).toBe('2147483647');
+      expect(input.getAttribute('step')).toBe('1');
+    });
+
+    it('applies the same bounds and inline error to variant stock', async () => {
+      const user = userEvent.setup();
+      const submitSpy = vi.fn(async () => {});
+      render(
+        <ProductModal open product={baseProduct({ kind: 'physical' })} loading={false} onOpenChange={noop} onSubmit={submitSpy} />,
+      );
+      await user.click(screen.getByText('modal.tabs.variants'));
+      await user.click(await screen.findByText('variants.add'));
+      const input = document.getElementById('p-variant-0-stock') as HTMLInputElement;
+      expect(input.getAttribute('max')).toBe('2147483647');
+      expect(input.getAttribute('step')).toBe('1');
+
+      fireEvent.change(input, { target: { value: '99999999999' } });
+      await user.click(screen.getByText('actions.update').closest('button') as HTMLButtonElement);
+      expect(submitSpy).not.toHaveBeenCalled();
+      expect(screen.getByText('validation.stockMax')).toBeTruthy();
+    });
+
+    it('accepts the maximum allowed value', async () => {
+      const submitSpy = vi.fn(async () => {});
+      render(
+        <ProductModal open product={baseProduct({ kind: 'physical' })} loading={false} onOpenChange={noop} onSubmit={submitSpy} />,
+      );
+      fireEvent.change(document.getElementById('p-stock') as HTMLInputElement, { target: { value: '2147483647' } });
+      fireEvent.click(screen.getByText('actions.update').closest('button') as HTMLButtonElement);
+      await waitFor(() => expect(submitSpy).toHaveBeenCalled());
+    });
+  });
 });
