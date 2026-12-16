@@ -22,6 +22,7 @@ import {
   TabsList,
   TabsTrigger,
 } from '@evoapi/design-system';
+import { MAX_STOCK, validateStock } from '@/utils/products/stock';
 import { Plus, Trash2, Upload, X, ImageIcon } from 'lucide-react';
 import type {
   Product,
@@ -57,14 +58,10 @@ const MAX_IMAGES_PER_PRODUCT = 10;
 
 type RejectedFile = { name: string; reason: 'invalidType' | 'tooLarge' | 'tooMany' };
 
-// Rails `integer` columns are 4 bytes; larger values raise ActiveModel::RangeError (500).
-const MAX_STOCK = 2147483647;
-
 function stockError(value: number | null | undefined, t: (k: string) => string): string | undefined {
-  if (value == null) return undefined;
-  if (!Number.isInteger(value) || value < 0) return t('validation.stockInvalid');
-  if (value > MAX_STOCK) return t('validation.stockMax');
-  return undefined;
+  const violation = validateStock(value);
+  if (!violation) return undefined;
+  return t(violation === 'stock_too_large' ? 'validation.stockMax' : 'validation.stockInvalid');
 }
 
 // Empty input → null; non-numeric input (e.g. a pasted string) → null instead of NaN,

@@ -1,3 +1,4 @@
+import { validateStock } from '@/utils/products/stock';
 import type { ProductCurrency, ProductKind, ProductStatus } from '@/types/products';
 
 /**
@@ -30,6 +31,8 @@ export const BULK_FIELDS = [
   'labels',
 ] as const;
 export type BulkField = (typeof BULK_FIELDS)[number];
+
+export { MAX_STOCK } from '@/utils/products/stock';
 
 /** Fields the backend cannot synthesise — must be mapped before submit. */
 export const REQUIRED_FIELDS: BulkField[] = ['name'];
@@ -106,6 +109,7 @@ export function normalizeServerErrorMessage(message: string): string {
   if (m.includes('too long')) return 'too_long';
   if (m.includes('not a number')) return 'invalid_number';
   if (m.includes('greater than or equal')) return 'must_be_non_negative';
+  if (m.includes('less than or equal')) return 'stock_too_large';
   if (m.includes('must be an integer') || m.includes('not an integer')) return 'must_be_integer';
   if (m.includes('not included in the list')) return 'invalid_value';
   if (m.includes('not a valid') && m.includes('url')) return 'invalid_url';
@@ -178,11 +182,8 @@ export function buildBulkItem(
     errors.push({ field: 'default_price', message: 'must_be_non_negative' });
   }
   if (typeof partial.stock_quantity === 'number') {
-    if (partial.stock_quantity < 0) {
-      errors.push({ field: 'stock_quantity', message: 'must_be_non_negative' });
-    } else if (!Number.isInteger(partial.stock_quantity)) {
-      errors.push({ field: 'stock_quantity', message: 'must_be_integer' });
-    }
+    const violation = validateStock(partial.stock_quantity);
+    if (violation) errors.push({ field: 'stock_quantity', message: violation });
   }
   if (typeof partial.purchase_url === 'string' && !URL_REGEXP.test(partial.purchase_url)) {
     errors.push({ field: 'purchase_url', message: 'invalid_url' });
@@ -295,4 +296,13 @@ export function autoMap(headers: string[]): Record<string, BulkField | ''> {
     out[h] = synonyms[key] ?? '';
   });
   return out;
+}
+
+/**
+ * Validates a row that did not come from a CSV (connector fetch): the store's
+ * values never went through `buildBulkItem`, so run the same stock rule here.
+ */
+export function validateFetchedItem(item: BulkItem): FieldError[] {
+  const violation = validateStock(item.stock_quantity);
+  return violation ? [{ field: 'stock_quantity', message: violation }] : [];
 }

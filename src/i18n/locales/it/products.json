@@ -210,6 +210,7 @@
       "invalid_currency": "deve essere BRL, USD o EUR",
       "must_be_non_negative": "deve essere maggiore o uguale a zero",
       "must_be_integer": "deve essere un numero intero",
+      "stock_too_large": "deve essere minore o uguale a 2147483647",
       "invalid_url": "deve essere un URL http(s) valido",
       "invalid_number": "non è un numero valido",
       "duplicated_within_batch": "duplicato nel batch",
