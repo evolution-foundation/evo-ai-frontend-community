@@ -67,6 +67,8 @@ function stockError(value: number | null | undefined, t: (k: string) => string):
   return undefined;
 }
 
+// Empty input → null; non-numeric input (e.g. a pasted string) → null instead of NaN,
+// which would otherwise leak into the payload and bypass form validation.
 function toNumberOrNull(value: string): number | null {
   if (value.trim() === '') return null;
   const parsed = Number(value);
